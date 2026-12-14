@@ -267,7 +267,7 @@ class ConfirmModal extends Modal {
 	}
 }
 
-export async function openConfirmModal(app: App, message: string): Promise<boolean> {
+async function openConfirmModal(app: App, message: string): Promise<boolean> {
 	return new Promise((resolve) => new ConfirmModal(app, message, resolve).open());
 }
 

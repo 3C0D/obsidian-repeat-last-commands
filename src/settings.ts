@@ -1,11 +1,6 @@
 import { PluginSettingTab, Setting } from 'obsidian';
 import type RepeatLastCommands from './main.ts';
-import { getCommandName } from './cmd-utils.ts';
-import {
-	AliasManagementModal,
-	ExcludedCommandsModal,
-	openConfirmModal
-} from './modals.ts';
+import { AliasManagementModal, ExcludedCommandsModal } from './modals.ts';
 
 export class RLCSettingTab extends PluginSettingTab {
 	constructor(public plugin: RepeatLastCommands) {
@@ -110,30 +105,6 @@ export class RLCSettingTab extends PluginSettingTab {
 
 		containerEl.createEl('h3', { text: 'Command Palette Management' });
 
-		new Setting(containerEl)
-			.setName('Excluded commands from command palette')
-			.setDesc(
-				"Use command 'Copy last command ID', to get command IDs. Paste one command per line"
-			)
-			.addTextArea((text) => {
-				const excluded = this.plugin.settings.excludeCommands;
-				text.setValue(excluded.join('\n'));
-				text.inputEl.onblur = async (): Promise<void> => {
-					const textArray = text.getValue()
-						? text
-								.getValue()
-								.trim()
-								.split('\n')
-								.filter((id) => id.length > 0)
-						: [];
-					this.plugin.settings.excludeCommands = textArray;
-					await this.plugin.saveSettings();
-					this.display(); // Refresh to show updated hidden commands list
-				};
-				text.inputEl.setAttr('rows', 4);
-				text.inputEl.setAttr('cols', 50);
-			});
-
 		// Aliases management button
 		new Setting(containerEl)
 			.setName('Manage Command Aliases')
@@ -166,62 +137,5 @@ export class RLCSettingTab extends PluginSettingTab {
 						).open();
 					});
 			});
-
-		// Display hidden commands section
-		if (
-			this.plugin.settings.excludeCommands &&
-			this.plugin.settings.excludeCommands.length > 0
-		) {
-			containerEl.createEl('h3', { text: 'Hidden Commands' });
-			new Setting(containerEl)
-				.setDesc(
-					'These commands have been hidden from the command palette. Restore them individually or all at once.'
-				)
-				.addButton((button) => {
-					button
-						.setButtonText(
-							`Restore all (${this.plugin.settings.excludeCommands.length})`
-						)
-						.onClick(async () => {
-							const count = this.plugin.settings.excludeCommands.length;
-							const confirmed = await openConfirmModal(
-								this.plugin.app,
-								`Restore all ${count} hidden commands?`
-							);
-							if (!confirmed) return;
-							this.plugin.settings.excludeCommands = [];
-							await this.plugin.saveSettings();
-							this.display();
-						});
-				});
-
-			const hiddenCommandsList = containerEl.createEl('div', {
-				cls: 'hidden-commands-list'
-			});
-
-			this.plugin.settings.excludeCommands.forEach((commandId: string) => {
-				const commandName = getCommandName(this.plugin.app, commandId);
-
-				const setting = new Setting(hiddenCommandsList).setName(
-					commandName || commandId
-				);
-				if (commandName && commandName !== commandId) {
-					setting.setDesc(commandId);
-				}
-				setting.addButton((button) => {
-					button
-						.setIcon('eye')
-						.setTooltip('Restore this command')
-						.onClick(async () => {
-							this.plugin.settings.excludeCommands =
-								this.plugin.settings.excludeCommands.filter(
-									(id: string) => id !== commandId
-								);
-							await this.plugin.saveSettings();
-							this.display();
-						});
-				});
-			});
-		}
 	}
 }
