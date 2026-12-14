@@ -49,6 +49,14 @@ export class KeyboardManager {
 					return;
 				}
 
+				// Initialize pinned array if no commands have been pinned yet
+				if (!instance.options) {
+					return;
+				}
+				if (!Array.isArray(instance.options.pinned)) {
+					instance.options.pinned = [];
+				}
+
 				// Toggle pinned status
 				if (instance.options.pinned.includes(selectedId)) {
 					instance.options.pinned = instance.options.pinned.filter(
