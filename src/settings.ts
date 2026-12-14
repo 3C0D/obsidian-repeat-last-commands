@@ -1,7 +1,11 @@
 import { PluginSettingTab, Setting } from 'obsidian';
 import type RepeatLastCommands from './main.ts';
 import { getCommandName } from './cmd-utils.ts';
-import { AliasManagementModal } from './modals.ts';
+import {
+	AliasManagementModal,
+	ExcludedCommandsModal,
+	openConfirmModal
+} from './modals.ts';
 
 export class RLCSettingTab extends PluginSettingTab {
 	constructor(public plugin: RepeatLastCommands) {
@@ -142,39 +146,81 @@ export class RLCSettingTab extends PluginSettingTab {
 				});
 			});
 
+		// Hidden commands management button
+		new Setting(containerEl)
+			.setName('Manage Hidden Commands')
+			.setDesc(
+				'Open a modal to search and restore commands hidden from the command palette'
+			)
+			.addButton((button) => {
+				button
+					.setButtonText(
+						`Manage Hidden (${this.plugin.settings.excludeCommands.length})`
+					)
+					.onClick(() => {
+						new ExcludedCommandsModal(
+							this.plugin.app,
+							this.plugin,
+							undefined,
+							() => this.display()
+						).open();
+					});
+			});
+
 		// Display hidden commands section
 		if (
 			this.plugin.settings.excludeCommands &&
 			this.plugin.settings.excludeCommands.length > 0
 		) {
 			containerEl.createEl('h3', { text: 'Hidden Commands' });
-			containerEl.createEl('p', {
-				text: 'These commands have been hidden from the command palette. Remove them from this list to make them visible again. '
-			});
+			new Setting(containerEl)
+				.setDesc(
+					'These commands have been hidden from the command palette. Restore them individually or all at once.'
+				)
+				.addButton((button) => {
+					button
+						.setButtonText(
+							`Restore all (${this.plugin.settings.excludeCommands.length})`
+						)
+						.onClick(async () => {
+							const count = this.plugin.settings.excludeCommands.length;
+							const confirmed = await openConfirmModal(
+								this.plugin.app,
+								`Restore all ${count} hidden commands?`
+							);
+							if (!confirmed) return;
+							this.plugin.settings.excludeCommands = [];
+							await this.plugin.saveSettings();
+							this.display();
+						});
+				});
 
 			const hiddenCommandsList = containerEl.createEl('div', {
 				cls: 'hidden-commands-list'
 			});
 
 			this.plugin.settings.excludeCommands.forEach((commandId: string) => {
-				// Fix: Pass the plugin.app to getCommandName instead of using call
 				const commandName = getCommandName(this.plugin.app, commandId);
 
-				new Setting(hiddenCommandsList)
-					.setName(commandName || commandId)
-					.addButton((button) => {
-						button
-							.setIcon('trash')
-							.setTooltip('Restore this command')
-							.onClick(async () => {
-								this.plugin.settings.excludeCommands =
-									this.plugin.settings.excludeCommands.filter(
-										(id: string) => id !== commandId
-									);
-								await this.plugin.saveSettings();
-								this.display();
-							});
-					});
+				const setting = new Setting(hiddenCommandsList).setName(
+					commandName || commandId
+				);
+				if (commandName && commandName !== commandId) {
+					setting.setDesc(commandId);
+				}
+				setting.addButton((button) => {
+					button
+						.setIcon('eye')
+						.setTooltip('Restore this command')
+						.onClick(async () => {
+							this.plugin.settings.excludeCommands =
+								this.plugin.settings.excludeCommands.filter(
+									(id: string) => id !== commandId
+								);
+							await this.plugin.saveSettings();
+							this.display();
+						});
+				});
 			});
 		}
 	}

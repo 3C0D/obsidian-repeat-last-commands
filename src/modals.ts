@@ -267,18 +267,20 @@ class ConfirmModal extends Modal {
 	}
 }
 
-async function openConfirmModal(app: App, message: string): Promise<boolean> {
+export async function openConfirmModal(app: App, message: string): Promise<boolean> {
 	return new Promise((resolve) => new ConfirmModal(app, message, resolve).open());
 }
 
 export class ExcludedCommandsModal extends Modal {
 	private hasChanges = false;
 	private searchQuery = '';
+	private restoreAllBtn?: HTMLButtonElement;
 
 	constructor(
 		app: App,
 		public plugin: RepeatLastCommands,
-		public paletteModal?: any
+		public paletteModal?: any,
+		public onChangesSaved?: () => void
 	) {
 		super(app);
 	}
@@ -312,19 +314,21 @@ export class ExcludedCommandsModal extends Modal {
 		const listEl = contentEl.createEl('div', { cls: 'excluded-list' });
 		this.renderList(listEl);
 
-		new Setting(contentEl).addButton((btn) =>
+		new Setting(contentEl).addButton((btn) => {
+			this.restoreAllBtn = btn.buttonEl;
 			btn.setButtonText(`Restore all (${excluded.length})`).onClick(async () => {
+				const count = this.plugin.settings.excludeCommands.length;
 				const confirmed = await openConfirmModal(
 					this.app,
-					`Restore all ${excluded.length} hidden commands?`
+					`Restore all ${count} hidden commands?`
 				);
 				if (!confirmed) return;
 				this.plugin.settings.excludeCommands = [];
 				await this.plugin.saveSettings();
 				this.hasChanges = true;
 				this.render();
-			})
-		);
+			});
+		});
 	}
 
 	private renderList(listEl: HTMLElement): void {
@@ -353,7 +357,17 @@ export class ExcludedCommandsModal extends Modal {
 								);
 							await this.plugin.saveSettings();
 							this.hasChanges = true;
-							this.renderList(listEl);
+							const remaining = this.plugin.settings.excludeCommands.length;
+							if (remaining === 0) {
+								this.render();
+							} else {
+								if (this.restoreAllBtn) {
+									this.restoreAllBtn.setText(
+										`Restore all (${remaining})`
+									);
+								}
+								this.renderList(listEl);
+							}
 						})
 				);
 		}
@@ -361,9 +375,12 @@ export class ExcludedCommandsModal extends Modal {
 
 	onClose(): void {
 		this.contentEl.empty();
-		if (this.hasChanges && this.paletteModal) {
-			this.paletteModal.close();
-			this.plugin.app.commands.executeCommandById('command-palette:open');
+		if (this.hasChanges) {
+			this.onChangesSaved?.();
+			if (this.paletteModal) {
+				this.paletteModal.close();
+				this.plugin.app.commands.executeCommandById('command-palette:open');
+			}
 		}
 	}
 }
