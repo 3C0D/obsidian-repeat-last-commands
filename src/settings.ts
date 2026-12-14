@@ -106,14 +106,17 @@ export class RLCSettingTab extends PluginSettingTab {
 		containerEl.createEl('h3', { text: 'Command Palette Management' });
 
 		// Aliases management button
+		const aliasCount = Object.keys(this.plugin.settings.aliases ?? {}).length;
 		new Setting(containerEl)
 			.setName('Manage Command Aliases')
 			.setDesc(
-				'Open a modal to view and manage existing command aliases, created from the command palette'
+				'Open a modal to view, edit, and remove command aliases created from the command palette'
 			)
 			.addButton((button) => {
-				button.setButtonText('Manage Aliases').onClick(() => {
-					new AliasManagementModal(this.plugin.app, this.plugin).open();
+				button.setButtonText(`Manage Aliases (${aliasCount})`).onClick(() => {
+					new AliasManagementModal(this.plugin.app, this.plugin, () =>
+						this.display()
+					).open();
 				});
 			});
 

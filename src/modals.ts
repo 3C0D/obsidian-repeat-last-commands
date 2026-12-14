@@ -163,65 +163,231 @@ export class AliasModal extends Modal {
 }
 
 export class AliasManagementModal extends Modal {
+	private hasChanges = false;
+	private searchQuery = '';
+	private editingCommandId: string | null = null;
+	private deleteAllBtn?: HTMLButtonElement;
+
 	constructor(
 		app: App,
-		public plugin: RepeatLastCommands
+		public plugin: RepeatLastCommands,
+		public onChangesSaved?: () => void
 	) {
 		super(app);
 	}
 
 	onOpen(): void {
+		this.render();
+	}
+
+	private render(): void {
 		const { contentEl } = this;
 		contentEl.empty();
+		contentEl.addClass('rlc-manage-modal-content');
 
 		this.titleEl.setText('Manage Command Aliases');
 
-		if (
-			this.plugin.settings.aliases &&
-			Object.keys(this.plugin.settings.aliases).length > 0
-		) {
+		const entries = Object.entries(this.plugin.settings.aliases ?? {});
+		if (entries.length === 0) {
 			contentEl.createEl('p', {
-				text: 'These commands have custom aliases. Remove them to restore original names.'
+				text: 'No aliases have been created yet. You can create aliases from the command palette using Alt+A.'
 			});
+			return;
+		}
 
-			Object.entries(this.plugin.settings.aliases).forEach(
-				([commandId, aliasData]) => {
-					const originalName = aliasData.name.replace(/^\[.*?\]\s*/, '');
+		const headerEl = contentEl.createEl('div', { cls: 'rlc-manage-modal-header' });
+		new Setting(headerEl).addSearch((search: SearchComponent) => {
+			search
+				.setValue(this.searchQuery)
+				.setPlaceholder('Search aliases...')
+				.onChange((value: string) => {
+					this.searchQuery = value;
+					this.renderList(listEl);
+				});
+		});
 
-					new Setting(contentEl)
-						.setName(aliasData.name)
-						.setDesc(`Original: ${originalName}`)
-						.addButton((button) => {
-							button
-								.setIcon('trash')
-								.setTooltip('Remove this alias')
-								.onClick(async () => {
-									// Remove the alias from settings
-									delete this.plugin.settings.aliases[commandId];
+		const listEl = contentEl.createEl('div', { cls: 'rlc-manage-modal-list' });
+		this.renderList(listEl);
 
-									// Update the command name in the app
-									const command =
-										this.plugin.app.commands.commands[commandId];
-									if (command) {
-										command.name = originalName;
-									}
+		const footerEl = contentEl.createEl('div', { cls: 'rlc-manage-modal-footer' });
+		new Setting(footerEl).addButton((btn) => {
+			this.deleteAllBtn = btn.buttonEl;
+			btn.setButtonText(`Delete all (${entries.length})`)
+				.setWarning()
+				.onClick(async () => {
+					const currentEntries = Object.entries(
+						this.plugin.settings.aliases ?? {}
+					);
+					const confirmed = await openConfirmModal(
+						this.app,
+						`Delete all ${currentEntries.length} aliases?`
+					);
+					if (!confirmed) return;
 
-									await this.plugin.saveSettings();
-									this.onOpen(); // Refresh the modal
-								});
+					for (const [commandId, aliasData] of currentEntries) {
+						const originalName = aliasData.name.replace(/^\[.*?\]\s*/, '');
+						const command = this.plugin.app.commands.commands[commandId];
+						if (command) {
+							command.name = originalName;
+						}
+					}
+
+					this.plugin.settings.aliases = {};
+					await this.plugin.saveSettings();
+					this.hasChanges = true;
+					this.editingCommandId = null;
+					this.render();
+				});
+		});
+	}
+
+	private renderList(listEl: HTMLElement): void {
+		listEl.empty();
+		const entries = Object.entries(this.plugin.settings.aliases ?? {});
+		const filtered = entries.filter(([, aliasData]) =>
+			fuzzyMatch(this.searchQuery, aliasData.name)
+		);
+
+		if (filtered.length === 0) {
+			listEl.createEl('p', { text: 'No matching aliases.' });
+			return;
+		}
+
+		for (const [commandId, aliasData] of filtered) {
+			const aliasMatch = aliasData.name.match(/^\[(.*?)\]\s*(.*)$/);
+			const currentAlias = aliasMatch ? aliasMatch[1] : '';
+			const originalName = aliasMatch ? aliasMatch[2] : aliasData.name;
+
+			if (this.editingCommandId === commandId) {
+				let draftValue = currentAlias;
+				const saveEdit = async (): Promise<void> => {
+					const trimmed = draftValue.trim();
+					const command = this.plugin.app.commands.commands[commandId];
+
+					if (trimmed === '') {
+						delete this.plugin.settings.aliases[commandId];
+						if (command) {
+							command.name = originalName;
+						}
+					} else {
+						const updatedName = `[${trimmed}] ${originalName}`;
+						this.plugin.settings.aliases[commandId] = { name: updatedName };
+						if (command) {
+							command.name = updatedName;
+						}
+					}
+
+					await this.plugin.saveSettings();
+					this.hasChanges = true;
+					this.editingCommandId = null;
+
+					const remaining = Object.keys(this.plugin.settings.aliases).length;
+					if (remaining === 0) {
+						this.render();
+					} else {
+						if (this.deleteAllBtn) {
+							this.deleteAllBtn.setText(`Delete all (${remaining})`);
+						}
+						this.renderList(listEl);
+					}
+				};
+
+				new Setting(listEl)
+					.setName(originalName)
+					.addText((text) => {
+						text.setValue(currentAlias)
+							.setPlaceholder('Enter alias')
+							.onChange((value) => {
+								draftValue = value;
+							});
+						text.inputEl.addEventListener('keydown', (evt: KeyboardEvent) => {
+							if (evt.key === 'Enter') {
+								evt.preventDefault();
+								evt.stopPropagation();
+								void saveEdit();
+							} else if (evt.key === 'Escape') {
+								evt.preventDefault();
+								evt.stopPropagation();
+								this.editingCommandId = null;
+								this.renderList(listEl);
+							}
 						});
-				}
-			);
-		} else {
-			contentEl.createEl('p', {
-				text: 'No aliases have been created yet. You can create aliases from the command palette using the "Define alias" option.'
-			});
+						// Focus and select after mounting
+						setTimeout(() => {
+							text.inputEl.focus();
+							text.inputEl.select();
+						}, 0);
+					})
+					.addExtraButton((btn) =>
+						btn
+							.setIcon('checkmark')
+							.setTooltip('Save alias')
+							.onClick(() => {
+								void saveEdit();
+							})
+					)
+					.addExtraButton((btn) =>
+						btn
+							.setIcon('cross')
+							.setTooltip('Cancel')
+							.onClick(() => {
+								this.editingCommandId = null;
+								this.renderList(listEl);
+							})
+					);
+			} else {
+				new Setting(listEl)
+					.setName(aliasData.name)
+					.setDesc(`Original: ${originalName}`)
+					.addExtraButton((btn) =>
+						btn
+							.setIcon('pencil')
+							.setTooltip('Edit this alias')
+							.onClick(() => {
+								this.editingCommandId = commandId;
+								this.renderList(listEl);
+							})
+					)
+					.addExtraButton((btn) =>
+						btn
+							.setIcon('trash')
+							.setTooltip('Remove this alias')
+							.onClick(async () => {
+								delete this.plugin.settings.aliases[commandId];
+
+								const command =
+									this.plugin.app.commands.commands[commandId];
+								if (command) {
+									command.name = originalName;
+								}
+
+								await this.plugin.saveSettings();
+								this.hasChanges = true;
+								const remaining = Object.keys(
+									this.plugin.settings.aliases
+								).length;
+								if (remaining === 0) {
+									this.render();
+								} else {
+									if (this.deleteAllBtn) {
+										this.deleteAllBtn.setText(
+											`Delete all (${remaining})`
+										);
+									}
+									this.renderList(listEl);
+								}
+							})
+					);
+			}
 		}
 	}
 
 	onClose(): void {
 		const { contentEl } = this;
 		contentEl.empty();
+		if (this.hasChanges) {
+			this.onChangesSaved?.();
+		}
 	}
 }
 
@@ -292,6 +458,7 @@ export class ExcludedCommandsModal extends Modal {
 	private render(): void {
 		const { contentEl } = this;
 		contentEl.empty();
+		contentEl.addClass('rlc-manage-modal-content');
 		this.titleEl.setText('Manage Hidden Commands');
 
 		const excluded = this.plugin.settings.excludeCommands;
@@ -301,7 +468,8 @@ export class ExcludedCommandsModal extends Modal {
 			return;
 		}
 
-		new Setting(contentEl).addSearch((search: SearchComponent) => {
+		const headerEl = contentEl.createEl('div', { cls: 'rlc-manage-modal-header' });
+		new Setting(headerEl).addSearch((search: SearchComponent) => {
 			search
 				.setValue(this.searchQuery)
 				.setPlaceholder('Search hidden commands...')
@@ -311,10 +479,13 @@ export class ExcludedCommandsModal extends Modal {
 				});
 		});
 
-		const listEl = contentEl.createEl('div', { cls: 'excluded-list' });
+		const listEl = contentEl.createEl('div', {
+			cls: 'rlc-manage-modal-list excluded-list'
+		});
 		this.renderList(listEl);
 
-		new Setting(contentEl).addButton((btn) => {
+		const footerEl = contentEl.createEl('div', { cls: 'rlc-manage-modal-footer' });
+		new Setting(footerEl).addButton((btn) => {
 			this.restoreAllBtn = btn.buttonEl;
 			btn.setButtonText(`Restore all (${excluded.length})`).onClick(async () => {
 				const count = this.plugin.settings.excludeCommands.length;

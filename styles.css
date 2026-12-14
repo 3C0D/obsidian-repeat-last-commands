@@ -32,3 +32,39 @@ to the plugin name: command name */
 .cmd-alone {
 	color: rgb(220, 190, 230);
 }
+
+/* Management modals (aliases & hidden commands) with fixed bottom bar */
+.rlc-manage-modal-content {
+	display: flex;
+	flex-direction: column;
+	max-height: 70vh;
+	overflow: hidden;
+}
+
+.rlc-manage-modal-header {
+	flex-shrink: 0;
+}
+
+.rlc-manage-modal-header .setting-item {
+	border-top: none;
+	padding-top: 0;
+}
+
+.rlc-manage-modal-list {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+	padding-right: 4px;
+}
+
+.rlc-manage-modal-footer {
+	flex-shrink: 0;
+	border-top: 1px solid var(--background-modifier-border);
+	padding-top: 12px;
+	margin-top: 8px;
+}
+
+.rlc-manage-modal-footer .setting-item {
+	border-top: none;
+	padding: 0;
+}
