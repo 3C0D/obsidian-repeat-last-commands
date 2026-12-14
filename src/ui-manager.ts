@@ -19,7 +19,7 @@ export class UIManager {
 	private addInstructions(
 		modalEl: HTMLElement,
 		markerClass: string,
-		shortcuts: { key: string; label: string }[]
+		shortcuts: { mod: string; key: string; label: string; keyColor?: string }[]
 	): void {
 		let instructionsEl = modalEl.querySelector(
 			'.prompt-instructions'
@@ -31,20 +31,29 @@ export class UIManager {
 		}
 		const instructions = instructionsEl;
 		if (!instructions.querySelector(`.${markerClass}`)) {
-			shortcuts.forEach(({ key, label }) => {
+			shortcuts.forEach(({ mod, key, label, keyColor }) => {
 				const div = document.createElement('div');
 				div.className = `prompt-instruction ${markerClass}`;
 
+				const cmdSpan = document.createElement('span');
+				cmdSpan.className = 'prompt-instruction-command';
+				cmdSpan.style.color = 'var(--interactive-accent)';
+				cmdSpan.style.fontWeight = 'bold';
+				cmdSpan.append(`${mod} `);
+
 				const keySpan = document.createElement('span');
-				keySpan.className = 'prompt-instruction-command';
-				keySpan.style.color = 'var(--interactive-accent)';
-				keySpan.style.fontWeight = 'bold';
 				keySpan.textContent = key;
+				if (keyColor) {
+					keySpan.style.color = keyColor;
+					keySpan.style.fontWeight = '800';
+					keySpan.style.fontSize = '1.15em';
+				}
+				cmdSpan.append(keySpan);
 
 				const labelSpan = document.createElement('span');
 				labelSpan.textContent = label;
 
-				div.append(keySpan, labelSpan);
+				div.append(cmdSpan, labelSpan);
 				instructions.prepend(div);
 			});
 		}
@@ -59,11 +68,21 @@ export class UIManager {
 			return;
 		}
 		this.addInstructions(modal.modalEl, 'palette-info', [
-			{ key: 'alt+h', label: 'edit hotkey' },
-			{ key: 'alt+-', label: 'hide' },
-			{ key: 'alt++', label: 'show' },
-			{ key: 'alt+p', label: 'pin' },
-			{ key: 'alt+a', label: 'alias' }
+			{ mod: 'alt', key: 'h', label: 'edit hotkey' },
+			{
+				mod: 'alt',
+				key: '-',
+				label: 'hide cmd',
+				keyColor: 'var(--text-error, var(--color-red))'
+			},
+			{
+				mod: 'alt',
+				key: '+',
+				label: 'show hidden',
+				keyColor: 'var(--text-success, var(--color-green))'
+			},
+			{ mod: 'alt', key: 'p', label: 'pin' },
+			{ mod: 'alt', key: 'a', label: 'alias' }
 		]);
 	}
 
@@ -72,7 +91,7 @@ export class UIManager {
 	 */
 	public addInfoToSwitcher(modalEl: HTMLElement, switcherModal?: any): void {
 		this.addInstructions(modalEl, 'switcher-info', [
-			{ key: 'alt+s', label: 'preview' }
+			{ mod: 'alt', key: 's', label: 'preview' }
 		]);
 
 		if (switcherModal?.scope && !modalEl.dataset.hoverSetup) {
