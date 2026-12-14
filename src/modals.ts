@@ -92,49 +92,66 @@ export class AliasModal extends Modal {
 	) {
 		super(app);
 		this.scope = new Scope(this.scope);
-		this.scope.register([], 'Enter', () => {
+		this.scope.register([], 'Enter', (evt: KeyboardEvent) => {
+			if (evt.target instanceof HTMLButtonElement) {
+				return;
+			}
 			this.close();
 			this.onSubmit(this.result);
+			return false;
 		});
 	}
 
 	onOpen(): void {
 		const { contentEl } = this;
 		contentEl.empty();
-		const { chooser } = getConditions(this.plugin);
-		let name = '';
-		if (chooser.values && chooser.values[this.selectedItem]) {
-			name = chooser.values[this.selectedItem].item.name;
-		}
-		this.titleEl.setText(`Define an alias`);
-		contentEl.setText(`for: "${name}"`);
+		const { chooser, aliases } = getConditions(this.plugin);
+		const selectedEntry = chooser.values?.[this.selectedItem]?.item;
+		const rawName = selectedEntry?.name ?? '';
+		const selectedId = selectedEntry?.id;
+		const hasAlias = Boolean(selectedId && aliases[selectedId]);
+		const aliasMatch = hasAlias ? rawName.match(/^\[(.*?)\]\s*(.*)$/) : null;
+		const existingAlias = aliasMatch ? aliasMatch[1] : '';
+		const baseName = aliasMatch ? aliasMatch[2] : rawName;
+
+		this.result = existingAlias;
+		this.titleEl.setText(hasAlias ? 'Edit alias' : 'Define an alias');
+		contentEl.setText(`for: "${baseName}"`);
 
 		// Create the input field
 		const input = new TextComponent(contentEl)
 			.setPlaceholder('Enter alias text here')
-			.onChange(async (value) => {
+			.setValue(existingAlias)
+			.onChange((value) => {
 				this.result = value;
 			});
 		const eL = input.inputEl;
 		eL.addClass('alias-input');
 		eL.size = 42;
+		eL.focus();
+		if (existingAlias) {
+			eL.select();
+		}
 
-		// Add a more visually integrated help text
-		contentEl.createEl('div', {
-			text: '(To remove the alias, submit an empty field)',
-			cls: 'alias-note',
-			attr: {
-				style: 'font-size: 0.8em; color: var(--text-muted); margin-top: 4px; text-align: end; margin-right: 70px'
-			}
-		});
-
-		new Setting(contentEl).addButton((btn) =>
+		const actions = new Setting(contentEl);
+		if (hasAlias) {
+			actions.addButton((btn) =>
+				btn
+					.setButtonText('Delete')
+					.setWarning()
+					.onClick(() => {
+						this.close();
+						this.onSubmit('');
+					})
+			);
+		}
+		actions.addButton((btn) =>
 			btn
-				.setButtonText('Submit')
+				.setButtonText(hasAlias ? 'Save' : 'Submit')
 				.setCta()
 				.onClick(() => {
-					this.onSubmit(this.result);
 					this.close();
+					this.onSubmit(this.result);
 				})
 		);
 	}
