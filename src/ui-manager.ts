@@ -59,11 +59,11 @@ export class UIManager {
 			return;
 		}
 		this.addInstructions(modal.modalEl, 'palette-info', [
-			{ key: 'ctrl+h', label: 'edit hotkey' },
-			{ key: 'ctrl+-', label: 'hide' },
-			{ key: 'ctrl++', label: 'show' },
-			{ key: 'ctrl+p', label: 'pin' },
-			{ key: 'ctrl+a', label: 'alias' }
+			{ key: 'alt+h', label: 'edit hotkey' },
+			{ key: 'alt+-', label: 'hide' },
+			{ key: 'alt++', label: 'show' },
+			{ key: 'alt+p', label: 'pin' },
+			{ key: 'alt+a', label: 'alias' }
 		]);
 	}
 
@@ -72,12 +72,12 @@ export class UIManager {
 	 */
 	public addInfoToSwitcher(modalEl: HTMLElement, switcherModal?: any): void {
 		this.addInstructions(modalEl, 'switcher-info', [
-			{ key: 'ctrl+s', label: 'preview' }
+			{ key: 'alt+s', label: 'preview' }
 		]);
 
 		if (switcherModal?.scope && !modalEl.dataset.hoverSetup) {
 			modalEl.dataset.hoverSetup = 'true';
-			switcherModal.scope.register(['Ctrl'], 'S', () => {
+			switcherModal.scope.register(['Alt'], 'S', () => {
 				setupHoverPreview(this.plugin, modalEl, switcherModal);
 				return false;
 			});

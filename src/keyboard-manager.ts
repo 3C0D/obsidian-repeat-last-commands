@@ -37,9 +37,10 @@ export class KeyboardManager {
 	): void {
 		scope.keys.push({
 			key: 'P',
-			modifiers: 'Ctrl',
+			modifiers: 'Alt',
 			scope: scope.keys[0].scope,
-			func: async () => {
+			func: async (evt: KeyboardEvent) => {
+				evt?.preventDefault();
 				const { values, chooser } = getConditions(this.plugin);
 				const selectedItem = chooser.selectedItem;
 				const selectedId = values?.[selectedItem]?.item.id;
@@ -77,9 +78,10 @@ export class KeyboardManager {
 	private registerAliasCommand(scope: Scope): void {
 		scope.keys.push({
 			key: 'A',
-			modifiers: 'Ctrl',
+			modifiers: 'Alt',
 			scope: scope.keys[0].scope,
-			func: () => {
+			func: (evt: KeyboardEvent) => {
+				evt?.preventDefault();
 				const { chooser } = getConditions(this.plugin);
 				const selectedItem = chooser.selectedItem;
 
@@ -99,9 +101,10 @@ export class KeyboardManager {
 	private registerShowCommand(scope: Scope, modal: CommandPaletteModal): void {
 		scope.keys.push({
 			key: '+',
-			modifiers: 'Ctrl',
+			modifiers: 'Alt',
 			scope: scope.keys[0].scope,
-			func: () => {
+			func: (evt: KeyboardEvent) => {
+				evt?.preventDefault();
 				// Open the excluded commands modal without closing the palette
 				new ExcludedCommandsModal(this.plugin.app, this.plugin, modal).open();
 			}
@@ -111,9 +114,10 @@ export class KeyboardManager {
 	private registerHideCommand(scope: Scope, modal: CommandPaletteModal): void {
 		scope.keys.push({
 			key: '-',
-			modifiers: 'Ctrl',
+			modifiers: 'Alt',
 			scope: scope.keys[0].scope,
-			func: async () => {
+			func: async (evt: KeyboardEvent) => {
+				evt?.preventDefault();
 				const { values, chooser } = getConditions(this.plugin);
 				const selectedItem = chooser.selectedItem;
 
@@ -146,9 +150,10 @@ export class KeyboardManager {
 	private registerHotkeyCommand(scope: Scope): void {
 		scope.keys.push({
 			key: 'H',
-			modifiers: 'Ctrl',
+			modifiers: 'Alt',
 			scope: scope.keys[0].scope,
-			func: async () => {
+			func: async (evt: KeyboardEvent) => {
+				evt?.preventDefault();
 				const { values, chooser } = getConditions(this.plugin);
 				const selectedItem = chooser.selectedItem;
 				if (!values) {

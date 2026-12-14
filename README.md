@@ -9,7 +9,7 @@ An Obsidian plugin that enhances your workflow by allowing you to quickly repeat
 - **Command Aliases**: Create custom names for frequently used commands (manageable in settings)
 - **Command Exclusions**: Hide/show specific commands from the command palette (manageable in settings)
 - **Keyboard Shortcuts**: Quickly configure shortcuts for commands directly from the palette
-- **Quick Switcher Preview**: Enhanced Obsidian native Quick Switcher with hover preview functionality (press `Ctrl+S` to toggle)
+- **Quick Switcher Preview**: Enhanced Obsidian native Quick Switcher with hover preview functionality (press `Alt+S` to toggle)
 
 ## How to Use
 
@@ -23,14 +23,14 @@ An Obsidian plugin that enhances your workflow by allowing you to quickly repeat
 
 When using the native Obsidian Quick Switcher:
 
-- Press **`Ctrl+S`** to toggle file preview
+- Press **`Alt+S`** to toggle file preview
 - Hover over any file in the list to see its preview
 - The preview appears centered in the switcher modal
 
 ### Command Aliases
 
 1. Open the command palette
-2. Press `Ctrl+A` (or your configured shortcut) when a command is selected
+2. Press `Alt+A` (or your configured shortcut) when a command is selected
 3. Enter an alias name for the command
 4. The command will now appear with your custom name in the command palette
 5. You can manage all your aliases from the plugin settings
@@ -39,11 +39,11 @@ When using the native Obsidian Quick Switcher:
 
 When the command palette is open, you can use these shortcuts:
 
-- **`Ctrl+A`**: Create an alias for the selected command
-- **`Ctrl+P`**: Pin/unpin the selected command
-- **`Ctrl+-`**: Hide the selected command from the palette
-- **`Ctrl++`**: Open modal to manage hidden commands
-- **`Ctrl+H`**: Open hotkey settings for the selected command
+- **`Alt+A`**: Create an alias for the selected command
+- **`Alt+P`**: Pin/unpin the selected command
+- **`Alt+-`**: Hide the selected command from the palette
+- **`Alt++`**: Open modal to manage hidden commands
+- **`Alt+H`**: Open hotkey settings for the selected command
 
 ## Settings
 

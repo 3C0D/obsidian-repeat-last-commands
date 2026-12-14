@@ -41,7 +41,7 @@ export default class RepeatLastCommands extends Plugin {
 			defaultMod: false
 		});
 
-		// Configure specific keyboard shortcuts in the command palette (Ctrl+A, Ctrl+P, etc.)
+		// Configure specific keyboard shortcuts in the command palette (Alt+A, Alt+P, etc.)
 		this.keyboardManager.registerKeyBindings();
 
 		// Define command to repeat the last executed command
