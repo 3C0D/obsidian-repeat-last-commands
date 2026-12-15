@@ -63,5 +63,6 @@ The palette shortcuts act on one command at a time. Open **Settings → Repeat l
 - `yarn build` — type-check (`tsc`) & production build
 - `yarn real` — build & copy into `RealVault` (`.env`)
 - `yarn lint` — run ESLint
+- `yarn test` — run unit tests (`node --test`)
 
 MIT License · [Issues](https://github.com/3C0D/obsidian-repeat-last-commands/issues)

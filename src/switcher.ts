@@ -1,5 +1,6 @@
 import type RepeatLastCommands from './main.ts';
 import { MarkdownView, Notice, Scope } from 'obsidian';
+import { isExternalSwitcherPath } from './logic.ts';
 
 let activePreviewCleanup: (() => void) | null = null;
 
@@ -65,19 +66,11 @@ function attachPreviewEscapeScope(
 export function markExternalFiles(modalEl: HTMLElement): void {
 	modalEl.querySelectorAll<HTMLElement>('.suggestion-item').forEach((item) => {
 		const title = item.querySelector('.suggestion-title')?.textContent?.trim();
-		item.classList.toggle('rlc-external-file', Boolean(title?.startsWith('file:')));
+		item.classList.toggle('rlc-external-file', isExternalSwitcherPath(title));
 	});
 }
 
 export function setupHoverPreview(
-	plugin: RepeatLastCommands,
-	modalEl: HTMLElement,
-	switcherModal: any
-): void {
-	showPreviewForSelected(plugin, modalEl, switcherModal);
-}
-
-function showPreviewForSelected(
 	plugin: RepeatLastCommands,
 	modalEl: HTMLElement,
 	switcherModal: any
@@ -89,7 +82,7 @@ function showPreviewForSelected(
 	const activeView = plugin.app.workspace.getActiveViewOfType(MarkdownView);
 	const hoverParent = activeView ?? switcherModal;
 
-	if (path.startsWith('file:')) {
+	if (isExternalSwitcherPath(path)) {
 		cleanupHoverPreview();
 		hidePopover(hoverParent);
 		new Notice('Preview is not available for files outside the vault.');
@@ -138,9 +131,13 @@ function showPreviewForSelected(
 				const p = document.querySelector('.hover-popover') as HTMLElement;
 				if (!p) return;
 				const modalRect = modalEl.getBoundingClientRect();
+				const top = Math.max(
+					8,
+					modalRect.top + modalRect.height * 0.5 - p.offsetHeight * 0.5
+				);
 				p.style.position = 'fixed';
 				p.style.left = `${modalRect.left + modalRect.width * 0.3}px`;
-				p.style.top = `${modalRect.top + modalRect.height * 0.5 - p.offsetHeight * 0.5}px`;
+				p.style.top = `${top}px`;
 				p.style.zIndex = '9999';
 			}, 50);
 		}

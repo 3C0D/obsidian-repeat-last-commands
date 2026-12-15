@@ -2,7 +2,7 @@ import { Notice } from 'obsidian';
 import type RepeatLastCommands from './main.ts';
 import { getCommandName, getModalCmdVars } from './cmd-utils.ts';
 import { LastCommandsModal } from './modals.ts';
-import { shouldExcludeCommand } from './palette.ts';
+import { sanitizeRecentCommands } from './logic.ts';
 import type { CommandPalettePluginInstance } from 'obsidian-typings';
 
 export class CommandManager {
@@ -14,14 +14,11 @@ export class CommandManager {
 		this.instance = instance;
 	}
 
-	private sanitizeRecentCommands(): string[] {
-		if (!Array.isArray(this.instance.recentCommands)) {
-			this.instance.recentCommands = [];
-		} else {
-			this.instance.recentCommands = this.instance.recentCommands.filter(
-				(id: string) => !shouldExcludeCommand(this.plugin.settings, id)
-			);
-		}
+	private getCleanRecentCommands(): string[] {
+		this.instance.recentCommands = sanitizeRecentCommands(
+			this.instance.recentCommands,
+			this.plugin.settings
+		);
 		return this.instance.recentCommands;
 	}
 
@@ -30,7 +27,7 @@ export class CommandManager {
 			return;
 		}
 
-		const lastCommands = this.sanitizeRecentCommands();
+		const lastCommands = this.getCleanRecentCommands();
 		const lastCommand = lastCommands[0];
 
 		if (!lastCommand) {
@@ -50,7 +47,7 @@ export class CommandManager {
 	}
 
 	public async showCommandsList(): Promise<void> {
-		const lastCommands = this.sanitizeRecentCommands();
+		const lastCommands = this.getCleanRecentCommands();
 
 		if (lastCommands.length) {
 			new LastCommandsModal(this.plugin).open();

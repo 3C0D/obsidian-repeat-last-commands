@@ -2,16 +2,7 @@ import { setIcon, type Command, type FuzzyMatch } from 'obsidian';
 import { around } from 'monkey-around';
 import type RepeatLastCommands from './main.ts';
 import { getModalCmdVars } from './cmd-utils.ts';
-import { shouldExcludeCommand } from './palette.ts';
-
-function isUserExcludedFromTracking(
-	plugin: RepeatLastCommands,
-	commandId: string
-): boolean {
-	return plugin.settings.userExcludedIDs.some(
-		(excludedId) => commandId === excludedId || commandId.startsWith(excludedId)
-	);
-}
+import { isUserExcludedFromTracking, sanitizeRecentCommands } from './logic.ts';
 
 function syncIgnoredFlair(el: HTMLElement, ignored: boolean): void {
 	const existing = el.querySelector('.rlc-ignored-flair');
@@ -73,8 +64,9 @@ export function registerCommandFilter(plugin: RepeatLastCommands): () => void {
 					const { instance } = getModalCmdVars(plugin);
 					// Filter out plugin commands and user excluded commands from recent commands
 					if (instance.recentCommands) {
-						instance.recentCommands = instance.recentCommands.filter(
-							(id: string) => !shouldExcludeCommand(settings, id)
+						instance.recentCommands = sanitizeRecentCommands(
+							instance.recentCommands,
+							settings
 						);
 					}
 				} catch (error) {
@@ -105,7 +97,7 @@ export function registerCommandFilter(plugin: RepeatLastCommands): () => void {
 						if (commandId) {
 							syncIgnoredFlair(
 								el,
-								isUserExcludedFromTracking(plugin, commandId)
+								isUserExcludedFromTracking(settings, commandId)
 							);
 						}
 					};

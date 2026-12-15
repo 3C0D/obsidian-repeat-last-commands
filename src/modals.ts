@@ -12,6 +12,13 @@ import {
 } from 'obsidian';
 import type RepeatLastCommands from './main.ts';
 import { getConditions, getModalCmdVars, getCommandName } from './cmd-utils.ts';
+import {
+	fuzzyMatch,
+	parseAliasName,
+	recordRecentCommand,
+	sanitizeRecentCommands,
+	splitCommandDisplay
+} from './logic.ts';
 import type { LastCommand } from './global.d.ts';
 
 export class LastCommandsModal extends SuggestModal<LastCommand> {
@@ -47,13 +54,16 @@ export class LastCommandsModal extends SuggestModal<LastCommand> {
 
 	getSuggestions(query: string): LastCommand[] {
 		const { instance } = getModalCmdVars(this.plugin);
-		// list of last command id used
-		const lastCommands = instance.recentCommands;
+		// list of last command id used (excluding ignored/self commands)
+		const lastCommands = sanitizeRecentCommands(
+			instance.recentCommands,
+			this.plugin.settings
+		);
 
 		// Take the first N commands (most recent are at the beginning)
 		const recentCommands = lastCommands.slice(0, this.plugin.settings.maxLastCmds);
 
-		let lastCommandsArr = recentCommands.map((id: string) => {
+		const lastCommandsArr = recentCommands.map((id: string) => {
 			try {
 				const command = this.plugin.app.commands.commands[id];
 				const name = command ? command.name : id;
@@ -69,8 +79,8 @@ export class LastCommandsModal extends SuggestModal<LastCommand> {
 	}
 
 	renderSuggestion(cmd: LastCommand, el: HTMLElement): void {
-		if (cmd[1].includes(':')) {
-			const [name, command] = cmd[1].toString().split(':');
+		const parts = splitCommandDisplay(cmd[1]);
+		if (parts) {
 			el.createEl(
 				'div',
 				{
@@ -78,11 +88,11 @@ export class LastCommandsModal extends SuggestModal<LastCommand> {
 				},
 				(cont) => {
 					cont.createEl('span', {
-						text: `${name}:`,
+						text: `${parts.prefix}:`,
 						cls: 'cmd-suggest-name'
 					});
 					cont.createEl('span', {
-						text: `${command}`,
+						text: parts.label,
 						cls: 'cmd-suggest-cmd'
 					});
 				}
@@ -98,21 +108,11 @@ export class LastCommandsModal extends SuggestModal<LastCommand> {
 		this.plugin.app.commands.executeCommandById(commandId);
 
 		const { instance } = getModalCmdVars(this.plugin);
-		// Remove the command if it already exists in the list of recent commands
-		const index = instance.recentCommands.indexOf(commandId);
-		if (index > -1) {
-			instance.recentCommands.splice(index, 1);
-		}
-		// Add the command at the beginning of the list (most recent)
-		instance.recentCommands.unshift(commandId);
+		instance.recentCommands = recordRecentCommand(
+			instance.recentCommands ?? [],
+			commandId
+		);
 	}
-}
-
-function parseAliasName(rawName: string): { alias: string; originalName: string } {
-	const match = rawName.match(/^\[(.*?)\]\s*(.*)$/);
-	return match
-		? { alias: match[1], originalName: match[2] }
-		: { alias: '', originalName: rawName };
 }
 
 function buildManageModalLayout(
@@ -472,19 +472,12 @@ export class AliasManagementModal extends Modal {
 	}
 }
 
-function fuzzyMatch(query: string, text: string): boolean {
-	if (!query) return true;
-	const q = query.toLowerCase();
-	const t = text.toLowerCase();
-	let qi = 0;
-	for (let i = 0; i < t.length && qi < q.length; i++) {
-		if (t[i] === q[qi]) qi++;
-	}
-	return qi === q.length;
-}
-
 class ConfirmModal extends Modal {
+	private resolved = false;
+
 	private confirm(confirmed: boolean): void {
+		if (this.resolved) return;
+		this.resolved = true;
 		this.callback(confirmed);
 		this.close();
 	}
@@ -495,7 +488,10 @@ class ConfirmModal extends Modal {
 	) {
 		super(app);
 		this.scope = new Scope(this.scope);
-		this.scope.register([], 'Enter', () => this.confirm(true));
+		this.scope.register([], 'Enter', () => {
+			this.confirm(true);
+			return false;
+		});
 	}
 	onOpen(): void {
 		this.contentEl.empty();
@@ -511,6 +507,10 @@ class ConfirmModal extends Modal {
 	}
 	onClose(): void {
 		this.contentEl.empty();
+		if (!this.resolved) {
+			this.resolved = true;
+			this.callback(false);
+		}
 	}
 }
 
@@ -825,7 +825,8 @@ export async function hideCmd(
 	selectedItem: number,
 	chooser: any
 ): Promise<void> {
-	const id = chooser.values[selectedItem].item.id;
+	const id = chooser?.values?.[selectedItem]?.item?.id;
+	if (!id) return;
 
 	if (!plugin.settings.excludeCommands.includes(id)) {
 		plugin.settings.excludeCommands.push(id);

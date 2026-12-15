@@ -10,6 +10,7 @@ import { UIManager } from './ui-manager.ts';
 import { RLCSettingTab } from './settings.ts';
 import { cleanupHoverPreview } from './switcher.ts';
 import { getModalCmdVars } from './cmd-utils.ts';
+import { stripAliasPrefix } from './logic.ts';
 
 export default class RepeatLastCommands extends Plugin {
 	settings!: RLCSettings;
@@ -45,6 +46,7 @@ export default class RepeatLastCommands extends Plugin {
 
 		// Configure specific keyboard shortcuts in the command palette (Alt+A, Alt+P, etc.)
 		this.keyboardManager.registerKeyBindings();
+		this.register(() => this.keyboardManager.unregisterKeyBindings());
 
 		// Clear persisted recent commands on startup when the user prefers a fresh history
 		if (!this.settings.keepRecentCommands) {
@@ -101,10 +103,8 @@ export default class RepeatLastCommands extends Plugin {
 		Object.keys(this.settings.aliases).forEach((commandId) => {
 			const command = commands[commandId];
 			if (command) {
-				// Find the original command name (without our alias)
-				const originalName = command.name.replace(/^\[.*?\]\s*/, '');
-				// Reset to original name
-				command.name = originalName;
+				// Reset to original name (without our alias prefix)
+				command.name = stripAliasPrefix(command.name);
 			}
 		});
 	}
