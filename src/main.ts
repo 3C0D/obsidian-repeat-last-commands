@@ -9,6 +9,7 @@ import { registerCommandFilter } from './command-filter.ts';
 import { UIManager } from './ui-manager.ts';
 import { RLCSettingTab } from './settings.ts';
 import { cleanupHoverPreview } from './switcher.ts';
+import { getModalCmdVars } from './cmd-utils.ts';
 
 export default class RepeatLastCommands extends Plugin {
 	settings!: RLCSettings;
@@ -44,6 +45,18 @@ export default class RepeatLastCommands extends Plugin {
 
 		// Configure specific keyboard shortcuts in the command palette (Alt+A, Alt+P, etc.)
 		this.keyboardManager.registerKeyBindings();
+
+		// Clear persisted recent commands on startup when the user prefers a fresh history
+		if (!this.settings.keepRecentCommands) {
+			this.app.workspace.onLayoutReady(() => {
+				try {
+					const { instance } = getModalCmdVars(this);
+					instance.recentCommands = [];
+				} catch {
+					// Ignore if command palette is not available
+				}
+			});
+		}
 
 		// Define command to repeat the last executed command
 		this.addCommand({

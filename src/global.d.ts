@@ -32,6 +32,7 @@ export interface RLCSettings {
 	userExcludedIDs: string[];
 	ifNoCmdOpenPalette: boolean;
 	includeShortcuts: boolean;
+	keepRecentCommands: boolean;
 	excludeCommands: string[];
 }
 

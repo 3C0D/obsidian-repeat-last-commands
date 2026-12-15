@@ -67,6 +67,20 @@ export class RLCSettingTab extends PluginSettingTab {
 					});
 			});
 
+		new Setting(containerEl)
+			.setName('Keep recent commands on restart')
+			.setDesc(
+				'Keep the recent commands history when Obsidian restarts (turn off to start with an empty history)'
+			)
+			.addToggle((toggle) => {
+				toggle
+					.setValue(this.plugin.settings.keepRecentCommands)
+					.onChange(async (value) => {
+						this.plugin.settings.keepRecentCommands = value;
+						await this.plugin.saveSettings();
+					});
+			});
+
 		const trackedExcludedCount = this.plugin.settings.userExcludedIDs.length;
 		new Setting(containerEl)
 			.setName('Excluded from Last Commands Tracking')

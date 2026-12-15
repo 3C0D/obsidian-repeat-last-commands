@@ -1,6 +1,6 @@
 import { Notice } from 'obsidian';
 import type RepeatLastCommands from './main.ts';
-import { getModalCmdVars } from './cmd-utils.ts';
+import { getCommandName, getModalCmdVars } from './cmd-utils.ts';
 import { LastCommandsModal } from './modals.ts';
 import type { CommandPalettePluginInstance } from 'obsidian-typings';
 
@@ -19,7 +19,7 @@ export class CommandManager {
 			this.handleNoCommand();
 		} else {
 			if (this.plugin.settings.notify) {
-				new Notice(`Last command: ${lastCommand}`);
+				new Notice(getCommandName(this.plugin.app, lastCommand));
 			}
 			this.plugin.app.commands.executeCommandById(lastCommand);
 		}

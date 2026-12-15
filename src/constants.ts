@@ -7,5 +7,6 @@ export const DEFAULT_SETTINGS: RLCSettings = {
 	userExcludedIDs: [],
 	ifNoCmdOpenPalette: true,
 	includeShortcuts: true,
+	keepRecentCommands: false,
 	excludeCommands: []
 };
