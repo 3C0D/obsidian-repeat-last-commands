@@ -26,7 +26,7 @@ export class KeyboardManager {
 		this.registerAliasCommand(scope);
 		this.registerShowCommand(scope, modal);
 		this.registerHideCommand(scope, modal);
-		this.registerHotkeyCommand(scope);
+		this.registerHotkeyCommand(scope, modal);
 	}
 
 	private registerPinCommand(
@@ -155,7 +155,7 @@ export class KeyboardManager {
 		});
 	}
 
-	private registerHotkeyCommand(scope: Scope): void {
+	private registerHotkeyCommand(scope: Scope, modal: CommandPaletteModal): void {
 		scope.keys.push({
 			key: 'H',
 			modifiers: 'Alt',
@@ -168,6 +168,8 @@ export class KeyboardManager {
 				if (!selectedName) {
 					return;
 				}
+
+				modal.close();
 
 				const setting = this.plugin.app.setting;
 				setting.open();
@@ -183,7 +185,11 @@ export class KeyboardManager {
 				setting.onClose = (): void => {
 					setting.onClose = oldOnClose;
 					oldOnClose?.call(setting);
-					this.plugin.app.commands.executeCommandById('command-palette:open');
+					setTimeout(() => {
+						this.plugin.app.commands.executeCommandById(
+							'command-palette:open'
+						);
+					}, 0);
 				};
 			}
 		});
