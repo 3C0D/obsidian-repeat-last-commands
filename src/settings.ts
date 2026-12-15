@@ -15,35 +15,12 @@ export class RLCSettingTab extends PluginSettingTab {
 		const { containerEl } = this;
 		containerEl.empty();
 
-		containerEl.createEl('h3', { text: 'Repeat last commands' });
+		// Common settings shared by both Last command and Last commands
+		new Setting(containerEl).setName('Repeat last command(s)').setHeading();
 
 		new Setting(containerEl)
-			.setName('Number max of commands to show')
-			.setDesc('Maximum number of recent commands to display in the modal')
-			.addSlider((slider) => {
-				slider
-					.setLimits(2, 30, 1)
-					.setValue(this.plugin.settings.maxLastCmds)
-					.setDynamicTooltip()
-					.onChange(async (value) => {
-						this.plugin.settings.maxLastCmds = value;
-						await this.plugin.saveSettings();
-					});
-			});
-
-		new Setting(containerEl)
-			.setName('Notify last command')
-			.setDesc('Show notification when executing the last command')
-			.addToggle((toggle) => {
-				toggle.setValue(this.plugin.settings.notify).onChange(async (value) => {
-					this.plugin.settings.notify = value;
-					await this.plugin.saveSettings();
-				});
-			});
-
-		new Setting(containerEl)
-			.setName('If no last command(s), then open command palette instead')
-			.setDesc('Open command palette when no recent commands are available')
+			.setName('If no last command(s), open command palette instead')
+			.setDesc('Open the command palette when no recent commands are available')
 			.addToggle((toggle) => {
 				toggle
 					.setValue(this.plugin.settings.ifNoCmdOpenPalette)
@@ -97,7 +74,41 @@ export class RLCSettingTab extends PluginSettingTab {
 					});
 			});
 
-		containerEl.createEl('h3', { text: 'Command palette management' });
+		// Settings specific to the single "Last command" action
+		new Setting(containerEl).setName('Last command').setHeading();
+
+		new Setting(containerEl)
+			.setName('Notify last command')
+			.setDesc(
+				'Show a notification with the command name when repeating the last command'
+			)
+			.addToggle((toggle) => {
+				toggle.setValue(this.plugin.settings.notify).onChange(async (value) => {
+					this.plugin.settings.notify = value;
+					await this.plugin.saveSettings();
+				});
+			});
+
+		// Settings specific to the "Last commands" modal
+		new Setting(containerEl).setName('Last commands (modal)').setHeading();
+
+		new Setting(containerEl)
+			.setName('Maximum commands to show')
+			.setDesc(
+				'Maximum number of recent commands to display in the last commands modal'
+			)
+			.addSlider((slider) => {
+				slider
+					.setLimits(2, 30, 1)
+					.setValue(this.plugin.settings.maxLastCmds)
+					.setDynamicTooltip()
+					.onChange(async (value) => {
+						this.plugin.settings.maxLastCmds = value;
+						await this.plugin.saveSettings();
+					});
+			});
+
+		new Setting(containerEl).setName('Command palette management').setHeading();
 
 		// Aliases management button
 		const aliasCount = Object.keys(this.plugin.settings.aliases ?? {}).length;
