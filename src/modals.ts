@@ -464,7 +464,9 @@ export class ExcludedCommandsModal extends Modal {
 		const excluded = this.plugin.settings.excludeCommands;
 
 		if (excluded.length === 0) {
-			contentEl.createEl('p', { text: 'No commands have been hidden yet.' });
+			contentEl.createEl('p', {
+				text: 'No commands have been hidden yet. You can hide commands from the command palette using Alt+-.'
+			});
 			return;
 		}
 
