@@ -1,6 +1,10 @@
 import type RepeatLastCommands from './main.ts';
 import { getModalCmdVars } from './cmd-utils.ts';
-import { cleanupHoverPreview, setupHoverPreview } from './switcher.ts';
+import {
+	cleanupHoverPreview,
+	markExternalFiles,
+	setupHoverPreview
+} from './switcher.ts';
 
 /**
  * Manages UI-related functionality for the plugin
@@ -93,6 +97,7 @@ export class UIManager {
 		this.addInstructions(modalEl, 'switcher-info', [
 			{ mod: 'alt', key: 's', label: 'preview' }
 		]);
+		markExternalFiles(modalEl);
 
 		if (switcherModal?.scope && !modalEl.dataset.hoverSetup) {
 			modalEl.dataset.hoverSetup = 'true';
@@ -101,10 +106,18 @@ export class UIManager {
 				return false;
 			});
 
+			const resultsEl = modalEl.querySelector('.prompt-results');
+			let resultsObserver: MutationObserver | null = null;
+			if (resultsEl) {
+				resultsObserver = new MutationObserver(() => markExternalFiles(modalEl));
+				resultsObserver.observe(resultsEl, { childList: true });
+			}
+
 			// Cleanup when modal closes
 			const closeObserver = new MutationObserver(() => {
 				if (!document.body.contains(modalEl)) {
 					closeObserver.disconnect();
+					resultsObserver?.disconnect();
 					cleanupHoverPreview();
 					delete modalEl.dataset.hoverSetup;
 				}

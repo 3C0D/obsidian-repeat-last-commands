@@ -68,3 +68,8 @@ to the plugin name: command name */
 	border-top: none;
 	padding: 0;
 }
+
+/* Highlight external files (outside the vault) in the Quick Switcher */
+.suggestion-item.rlc-external-file:not(.is-selected) .suggestion-title {
+	color: var(--text-warning);
+}

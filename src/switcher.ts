@@ -1,5 +1,5 @@
 import type RepeatLastCommands from './main.ts';
-import { MarkdownView, Scope } from 'obsidian';
+import { MarkdownView, Notice, Scope } from 'obsidian';
 
 let activePreviewCleanup: (() => void) | null = null;
 
@@ -62,6 +62,13 @@ function attachPreviewEscapeScope(
 	dismissObserver.observe(document.body, { childList: true, subtree: true });
 }
 
+export function markExternalFiles(modalEl: HTMLElement): void {
+	modalEl.querySelectorAll<HTMLElement>('.suggestion-item').forEach((item) => {
+		const title = item.querySelector('.suggestion-title')?.textContent?.trim();
+		item.classList.toggle('rlc-external-file', Boolean(title?.startsWith('file:')));
+	});
+}
+
 export function setupHoverPreview(
 	plugin: RepeatLastCommands,
 	modalEl: HTMLElement,
@@ -78,12 +85,21 @@ function showPreviewForSelected(
 	const selected = modalEl.querySelector<HTMLElement>('.suggestion-item.is-selected');
 	const path = selected?.querySelector('.suggestion-title')?.textContent?.trim();
 	if (!path || !selected) return;
+
+	const activeView = plugin.app.workspace.getActiveViewOfType(MarkdownView);
+	const hoverParent = activeView ?? switcherModal;
+
+	if (path.startsWith('file:')) {
+		cleanupHoverPreview();
+		hidePopover(hoverParent);
+		new Notice('Preview is not available for files outside the vault.');
+		return;
+	}
+
 	const file =
 		plugin.app.vault.getAbstractFileByPath(path) ??
 		plugin.app.metadataCache.getFirstLinkpathDest(path, '');
 	if (!file) return;
-	const activeView = plugin.app.workspace.getActiveViewOfType(MarkdownView);
-	const hoverParent = activeView ?? switcherModal;
 
 	// Cleanly hide any existing popover before triggering a new one
 	cleanupHoverPreview();
