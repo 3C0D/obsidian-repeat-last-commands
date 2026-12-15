@@ -9,7 +9,7 @@ An Obsidian plugin that enhances your workflow by allowing you to quickly repeat
 - **Command Aliases**: Create custom names for frequently used commands (manageable in settings)
 - **Command Exclusions**: Hide/show specific commands from the command palette (manageable in settings)
 - **Keyboard Shortcuts**: Quickly configure shortcuts for commands directly from the palette
-- **Quick Switcher Preview**: Enhanced Obsidian native Quick Switcher with hover preview functionality (press `Alt+S` to toggle)
+- **Quick Switcher Preview**: Enhanced Obsidian native Quick Switcher with file preview (press `Alt+S` to preview the selected file)
 
 ## How to Use
 
@@ -23,9 +23,8 @@ An Obsidian plugin that enhances your workflow by allowing you to quickly repeat
 
 When using the native Obsidian Quick Switcher:
 
-- Press **`Alt+S`** to toggle file preview
-- Hover over any file in the list to see its preview
-- The preview appears centered in the switcher modal
+- Press **`Alt+S`** to display a preview of the selected file
+- Press **`Escape`** once to close the preview, and a second time to close the Quick Switcher
 
 ### Command Aliases
 
