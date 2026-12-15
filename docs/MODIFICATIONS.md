@@ -125,3 +125,7 @@ Voici l'ensemble des bugs critiques et subtils identifiés et corrigés en fin d
 8. **Garde-fous défensifs (`src/modals.ts`, `src/switcher.ts`)** :
    - Garde null dans `hideCmd()` sur `chooser?.values?.[selectedItem]?.item?.id`.
    - Clamp `Math.max(8, top)` sur le positionnement vertical du popover d'aperçu du Quick Switcher pour éviter qu'il ne sorte par le haut de l'écran.
+
+9. **Conflit Git dans `yarn v` sur branche locale en retard (`scripts/update-version.ts`, `scripts/utils.ts`)** *(à reporter dans `obsidian-plugin-config`)* :
+   - *Cause* : `update-version.ts` modifiait `manifest.json`/`package.json`/`versions.json` et créait un commit **avant** d'appeler `ensureGitSync()`, qui lançait un simple `git pull` (provoquant un conflit de merge si `master` avait du retard).
+   - *Correction* : appel de `ensureGitSync()` **au début** de `updateVersion()` (et lecture de `package.json` après synchro), et remplacement de `git pull` par `git pull --ff-only` dans `ensureGitSync()` pour ne jamais laisser le dépôt bloqué en conflit de merge.
