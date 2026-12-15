@@ -160,28 +160,30 @@ export class KeyboardManager {
 			key: 'H',
 			modifiers: 'Alt',
 			scope: scope.keys[0].scope,
-			func: async (evt: KeyboardEvent) => {
+			func: (evt: KeyboardEvent) => {
 				evt?.preventDefault();
 				const { values, chooser } = getConditions(this.plugin);
 				const selectedItem = chooser.selectedItem;
-				if (!values) {
+				const selectedName = values?.[selectedItem]?.item.name;
+				if (!selectedName) {
 					return;
 				}
-				const selectedName = values[selectedItem]?.item.name;
 
-				this.plugin.app.setting.open();
-				this.plugin.app.setting.animateOpen();
-				this.plugin.app.setting.openTabById('hotkeys');
-				const tab = this.plugin.app.setting.activeTab as HotkeysSettingTab;
-				const input = tab.containerEl.querySelector('input')!;
-				input.focus();
-				input.value = selectedName;
-				tab.updateHotkeyVisibility();
-				input.blur();
-				const old = this.plugin.app.setting.onClose;
-				this.plugin.app.setting.onClose = (): void => {
+				const setting = this.plugin.app.setting;
+				setting.open();
+				setting.openTabById('hotkeys');
+				const tab = setting.activeTab as
+					| (HotkeysSettingTab & { setQuery?: (query: string) => void })
+					| null;
+				if (typeof tab?.setQuery === 'function') {
+					tab.setQuery(selectedName);
+				}
+
+				const oldOnClose = setting.onClose;
+				setting.onClose = (): void => {
+					setting.onClose = oldOnClose;
+					oldOnClose?.call(setting);
 					this.plugin.app.commands.executeCommandById('command-palette:open');
-					this.plugin.app.setting.onClose = old;
 				};
 			}
 		});
