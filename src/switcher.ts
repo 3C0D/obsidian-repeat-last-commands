@@ -8,6 +8,16 @@ export function cleanupHoverPreview(): void {
 	activePreviewCleanup = null;
 }
 
+function hidePopover(hoverParent: any, targetEl?: HTMLElement): void {
+	// Notify Obsidian's hover target and hide its HoverPopover instance so it cannot re-appear
+	if (targetEl) {
+		targetEl.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
+		targetEl.dispatchEvent(new MouseEvent('mouseleave', { bubbles: false }));
+	}
+	hoverParent?.hoverPopover?.hide?.();
+	document.querySelectorAll('.hover-popover').forEach((p) => p.remove());
+}
+
 function attachPreviewEscapeScope(
 	plugin: RepeatLastCommands,
 	modalEl: HTMLElement,
@@ -21,17 +31,9 @@ function attachPreviewEscapeScope(
 	const previewScope = new Scope(switcherModal?.scope);
 	let cleaned = false;
 
-	const dismissPopover = (): void => {
-		// Notify Obsidian's hover target and hide its HoverPopover instance so it cannot re-appear
-		targetEl.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
-		targetEl.dispatchEvent(new MouseEvent('mouseleave', { bubbles: false }));
-		hoverParent?.hoverPopover?.hide?.();
-		document.querySelectorAll('.hover-popover').forEach((p) => p.remove());
-	};
-
 	const dismissObserver = new MutationObserver(() => {
 		if (!document.body.contains(modalEl)) {
-			dismissPopover();
+			hidePopover(hoverParent, targetEl);
 			cleanup();
 		} else if (!document.body.contains(popover)) {
 			cleanup();
@@ -49,7 +51,7 @@ function attachPreviewEscapeScope(
 	};
 
 	previewScope.register([], 'Escape', () => {
-		dismissPopover();
+		hidePopover(hoverParent, targetEl);
 		cleanup();
 		modalEl.querySelector<HTMLInputElement>('.prompt-input')?.focus();
 		return false;
@@ -66,27 +68,6 @@ export function setupHoverPreview(
 	switcherModal: any
 ): void {
 	showPreviewForSelected(plugin, modalEl, switcherModal);
-
-	modalEl.querySelectorAll<HTMLElement>('.suggestion-item').forEach((el) => {
-		el.addEventListener('mouseover', (event: MouseEvent) => {
-			if (!modalEl.dataset.previewActive) return;
-			const path = el.querySelector('.suggestion-title')?.textContent?.trim();
-			if (!path) return;
-			const file =
-				plugin.app.vault.getAbstractFileByPath(path) ??
-				plugin.app.metadataCache.getFirstLinkpathDest(path, '');
-			if (!file) return;
-			const activeView = plugin.app.workspace.getActiveViewOfType(MarkdownView);
-			plugin.app.workspace.trigger('hover-link', {
-				event,
-				source: 'switcher',
-				hoverParent: activeView ?? switcherModal,
-				targetEl: el,
-				linktext: file.path,
-				sourcePath: ''
-			});
-		});
-	});
 }
 
 function showPreviewForSelected(
@@ -106,8 +87,7 @@ function showPreviewForSelected(
 
 	// Cleanly hide any existing popover before triggering a new one
 	cleanupHoverPreview();
-	hoverParent?.hoverPopover?.hide?.();
-	document.querySelector('.hover-popover')?.remove();
+	hidePopover(hoverParent);
 
 	const rect = selected.getBoundingClientRect();
 	const event = new MouseEvent('mouseover', {

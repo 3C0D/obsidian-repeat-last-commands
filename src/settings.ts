@@ -97,7 +97,6 @@ export class RLCSettingTab extends PluginSettingTab {
 						: [];
 					this.plugin.settings.userExcludedIDs = textArray;
 					await this.plugin.saveSettings();
-					this.display(); // Refresh to show updated hidden commands list
 				};
 				text.inputEl.setAttr('rows', 4);
 				text.inputEl.setAttr('cols', 50);
