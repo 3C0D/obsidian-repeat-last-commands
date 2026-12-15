@@ -285,7 +285,7 @@ export class AliasManagementModal extends Modal {
 		contentEl.empty();
 		contentEl.addClass('rlc-manage-modal-content');
 
-		this.titleEl.setText('Manage Command Aliases');
+		this.titleEl.setText('Manage command aliases');
 
 		const entries = Object.entries(this.plugin.settings.aliases ?? {});
 		if (entries.length === 0) {
@@ -540,7 +540,7 @@ export class ExcludedCommandsModal extends Modal {
 		const { contentEl } = this;
 		contentEl.empty();
 		contentEl.addClass('rlc-manage-modal-content');
-		this.titleEl.setText('Manage Hidden Commands');
+		this.titleEl.setText('Manage hidden commands');
 
 		const excluded = this.plugin.settings.excludeCommands;
 
@@ -697,7 +697,7 @@ export class ExcludedTrackingModal extends Modal {
 		const { contentEl } = this;
 		contentEl.empty();
 		contentEl.addClass('rlc-manage-modal-content');
-		this.titleEl.setText('Excluded from Last Commands Tracking');
+		this.titleEl.setText('Excluded from last commands tracking');
 
 		const excluded = this.plugin.settings.userExcludedIDs;
 
@@ -805,7 +805,7 @@ export async function toggleExcludeFromTracking(
 	if (existingIndex > -1) {
 		excluded.splice(existingIndex, 1);
 		await plugin.saveSettings();
-		new Notice(`Included again in Last Commands: ${commandName}`);
+		new Notice(`Included again in last commands: ${commandName}`);
 		return false;
 	}
 
@@ -816,7 +816,7 @@ export async function toggleExcludeFromTracking(
 		instance.recentCommands.splice(recentIdx, 1);
 	}
 	await plugin.saveSettings();
-	new Notice(`Excluded from Last Commands: ${commandName}`);
+	new Notice(`Excluded from last commands: ${commandName}`);
 	return true;
 }
 

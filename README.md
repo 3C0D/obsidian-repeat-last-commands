@@ -4,8 +4,8 @@ An Obsidian plugin that enhances your workflow by allowing you to quickly repeat
 
 ## Features
 
-- **Last Command**: Quickly execute the most recently used command
-- **Last Commands modal**: Access your recent command history in a menu
+- **Last command**: Quickly execute the most recently used command
+- **Last commands**: Access your recent command history in a menu
 - **Command Aliases**: Create custom names for frequently used commands (manageable in settings)
 - **Command Exclusions**: Hide/show specific commands from the command palette (manageable in settings)
 - **Keyboard Shortcuts**: Quickly configure shortcuts for commands directly from the palette
@@ -15,8 +15,8 @@ An Obsidian plugin that enhances your workflow by allowing you to quickly repeat
 
 ### Basic Commands
 
-- **Last Command**: Execute your most recently used command
-- **Last Commands modal**: Open a modal with your command history to select from
+- **Last command**: Execute your most recently used command
+- **Last commands**: Open a modal with your command history to select from
 
 ### Quick Switcher Enhancement
 

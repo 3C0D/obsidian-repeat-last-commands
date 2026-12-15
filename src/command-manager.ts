@@ -61,13 +61,11 @@ export class CommandManager {
 
 	// Opens command palette by default when no command is found
 	private handleNoCommand(): void {
+		new Notice('No last command.');
 		if (this.plugin.settings.ifNoCmdOpenPalette) {
-			new Notice('No last command.\nOpening command palette...');
 			setTimeout(() => {
 				this.plugin.app.commands.executeCommandById('command-palette:open');
 			}, 400);
-		} else {
-			new Notice('No last command.');
 		}
 	}
 }

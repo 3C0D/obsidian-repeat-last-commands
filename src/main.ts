@@ -70,7 +70,7 @@ export default class RepeatLastCommands extends Plugin {
 		// Define command to display and choose from recent commands
 		this.addCommand({
 			id: 'repeat-commands',
-			name: 'Last commands modal',
+			name: 'Last commands',
 			callback: async () => {
 				await this.commandManager.showCommandsList();
 			}

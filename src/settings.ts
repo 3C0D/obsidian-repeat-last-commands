@@ -15,7 +15,7 @@ export class RLCSettingTab extends PluginSettingTab {
 		const { containerEl } = this;
 		containerEl.empty();
 
-		containerEl.createEl('h3', { text: 'Repeat Last Commands Settings' });
+		containerEl.createEl('h3', { text: 'Repeat last commands' });
 
 		new Setting(containerEl)
 			.setName('Number max of commands to show')
@@ -83,13 +83,13 @@ export class RLCSettingTab extends PluginSettingTab {
 
 		const trackedExcludedCount = this.plugin.settings.userExcludedIDs.length;
 		new Setting(containerEl)
-			.setName('Excluded from Last Commands Tracking')
+			.setName('Excluded from last commands tracking')
 			.setDesc(
 				'Choose commands that should not appear in your recent commands history'
 			)
 			.addButton((button) => {
 				button
-					.setButtonText(`Manage Excluded (${trackedExcludedCount})`)
+					.setButtonText(`Manage excluded (${trackedExcludedCount})`)
 					.onClick(() => {
 						new ExcludedTrackingModal(this.plugin.app, this.plugin, () =>
 							this.display()
@@ -97,17 +97,17 @@ export class RLCSettingTab extends PluginSettingTab {
 					});
 			});
 
-		containerEl.createEl('h3', { text: 'Command Palette Management' });
+		containerEl.createEl('h3', { text: 'Command palette management' });
 
 		// Aliases management button
 		const aliasCount = Object.keys(this.plugin.settings.aliases ?? {}).length;
 		new Setting(containerEl)
-			.setName('Manage Command Aliases')
+			.setName('Manage command aliases')
 			.setDesc(
 				'Open a modal to view, edit, and remove command aliases created from the command palette'
 			)
 			.addButton((button) => {
-				button.setButtonText(`Manage Aliases (${aliasCount})`).onClick(() => {
+				button.setButtonText(`Manage aliases (${aliasCount})`).onClick(() => {
 					new AliasManagementModal(this.plugin.app, this.plugin, () =>
 						this.display()
 					).open();
@@ -116,14 +116,14 @@ export class RLCSettingTab extends PluginSettingTab {
 
 		// Hidden commands management button
 		new Setting(containerEl)
-			.setName('Manage Hidden Commands')
+			.setName('Manage hidden commands')
 			.setDesc(
 				'Open a modal to search and restore commands hidden from the command palette'
 			)
 			.addButton((button) => {
 				button
 					.setButtonText(
-						`Manage Hidden (${this.plugin.settings.excludeCommands.length})`
+						`Manage hidden (${this.plugin.settings.excludeCommands.length})`
 					)
 					.onClick(() => {
 						new ExcludedCommandsModal(
