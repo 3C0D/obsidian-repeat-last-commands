@@ -31,7 +31,7 @@ export class KeyboardManager {
 		this.registerAliasCommand(scope);
 		this.registerShowCommand(scope, modal);
 		this.registerHideCommand(scope, modal);
-		this.registerExcludeTrackingCommand(scope);
+		this.registerExcludeTrackingCommand(scope, modal);
 		this.registerHotkeyCommand(scope, modal);
 	}
 
@@ -161,7 +161,10 @@ export class KeyboardManager {
 		});
 	}
 
-	private registerExcludeTrackingCommand(scope: Scope): void {
+	private registerExcludeTrackingCommand(
+		scope: Scope,
+		modal: CommandPaletteModal
+	): void {
 		scope.keys.push({
 			key: 'I',
 			modifiers: 'Alt',
@@ -173,7 +176,17 @@ export class KeyboardManager {
 				if (!item) {
 					return;
 				}
-				await toggleExcludeFromTracking(this.plugin, item.id, item.name);
+				const isExcluded = await toggleExcludeFromTracking(
+					this.plugin,
+					item.id,
+					item.name
+				);
+				const selectedEl = modal.modalEl?.querySelector<HTMLElement>(
+					'.suggestion-item.is-selected'
+				);
+				if (selectedEl) {
+					syncIgnoredFlair(selectedEl, isExcluded);
+				}
 			}
 		});
 	}
