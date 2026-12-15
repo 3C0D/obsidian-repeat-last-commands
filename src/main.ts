@@ -8,6 +8,9 @@ import { KeyboardManager } from './keyboard-manager.ts';
 import { registerCommandFilter } from './command-filter.ts';
 import { UIManager } from './ui-manager.ts';
 import { RLCSettingTab } from './settings.ts';
+import { cleanupHoverPreview } from './switcher.ts';
+import { getModalCmdVars } from './cmd-utils.ts';
+import { stripAliasPrefix } from './logic.ts';
 
 export default class RepeatLastCommands extends Plugin {
 	settings!: RLCSettings;
@@ -41,8 +44,21 @@ export default class RepeatLastCommands extends Plugin {
 			defaultMod: false
 		});
 
-		// Configure specific keyboard shortcuts in the command palette (Ctrl+A, Ctrl+P, etc.)
+		// Configure specific keyboard shortcuts in the command palette (Alt+A, Alt+P, etc.)
 		this.keyboardManager.registerKeyBindings();
+		this.register(() => this.keyboardManager.unregisterKeyBindings());
+
+		// Clear persisted recent commands on startup when the user prefers a fresh history
+		if (!this.settings.keepRecentCommands) {
+			this.app.workspace.onLayoutReady(() => {
+				try {
+					const { instance } = getModalCmdVars(this);
+					instance.recentCommands = [];
+				} catch {
+					// Ignore if command palette is not available
+				}
+			});
+		}
 
 		// Define command to repeat the last executed command
 		this.addCommand({
@@ -56,18 +72,9 @@ export default class RepeatLastCommands extends Plugin {
 		// Define command to display and choose from recent commands
 		this.addCommand({
 			id: 'repeat-commands',
-			name: 'Last commands modal',
+			name: 'Last commands',
 			callback: async () => {
 				await this.commandManager.showCommandsList();
-			}
-		});
-
-		// Define command to copy the last command ID to clipboard
-		this.addCommand({
-			id: 'get-last-command',
-			name: 'Copy last command ID',
-			callback: async () => {
-				await this.commandManager.copyLastCommandId();
 			}
 		});
 	}
@@ -81,6 +88,9 @@ export default class RepeatLastCommands extends Plugin {
 	}
 
 	onunload(): void {
+		// Clean up any active quick switcher preview scope and injected UI elements
+		cleanupHoverPreview();
+		this.uiManager?.cleanup();
 		// Remove all aliases when plugin is disabled
 		this.removeAllAliases();
 	}
@@ -93,10 +103,8 @@ export default class RepeatLastCommands extends Plugin {
 		Object.keys(this.settings.aliases).forEach((commandId) => {
 			const command = commands[commandId];
 			if (command) {
-				// Find the original command name (without our alias)
-				const originalName = command.name.replace(/^\[.*?\]\s*/, '');
-				// Reset to original name
-				command.name = originalName;
+				// Reset to original name (without our alias prefix)
+				command.name = stripAliasPrefix(command.name);
 			}
 		});
 	}

@@ -16,6 +16,7 @@
 		"r": "tsx scripts/release.ts",
 		"lint": "eslint . --ext .ts",
 		"lint:fix": "eslint . --ext .ts --fix",
+		"test": "tsx --test \"tests/**/*.test.ts\"",
 		"help": "tsx scripts/help.ts",
 		"h": "tsx scripts/help.ts"
 	},

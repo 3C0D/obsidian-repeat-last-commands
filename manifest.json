@@ -1,9 +1,9 @@
 {
 	"id": "repeat-last-commands",
-	"name": "Repeat Last Commands",
+	"name": "Repeat last commands",
 	"version": "2.1.1",
 	"minAppVersion": "1.8.9",
-	"description": "Repeat last command(s). toggle pinned command with tab. get last command id",
+	"description": "Repeat last command(s), manage command aliases and hidden commands, and preview files in the quick switcher.",
 	"author": "3C0D",
 	"authorUrl": "https://github.com/3C0D",
 	"isDesktopOnly": false

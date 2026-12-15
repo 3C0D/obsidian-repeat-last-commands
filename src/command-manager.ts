@@ -1,32 +1,53 @@
 import { Notice } from 'obsidian';
 import type RepeatLastCommands from './main.ts';
-import { getModalCmdVars } from './cmd-utils.ts';
+import { getCommandName, getModalCmdVars } from './cmd-utils.ts';
 import { LastCommandsModal } from './modals.ts';
+import { sanitizeRecentCommands } from './logic.ts';
 import type { CommandPalettePluginInstance } from 'obsidian-typings';
 
 export class CommandManager {
 	private instance: CommandPalettePluginInstance;
+	private isExecuting = false;
 
 	constructor(private plugin: RepeatLastCommands) {
 		const { instance } = getModalCmdVars(this.plugin);
 		this.instance = instance;
 	}
 
+	private getCleanRecentCommands(): string[] {
+		this.instance.recentCommands = sanitizeRecentCommands(
+			this.instance.recentCommands,
+			this.plugin.settings
+		);
+		return this.instance.recentCommands;
+	}
+
 	public async executeLastCommand(): Promise<void> {
-		const lastCommand = this.instance.recentCommands[0];
+		if (this.isExecuting) {
+			return;
+		}
+
+		const lastCommands = this.getCleanRecentCommands();
+		const lastCommand = lastCommands[0];
 
 		if (!lastCommand) {
 			this.handleNoCommand();
-		} else {
+			return;
+		}
+
+		this.isExecuting = true;
+		try {
 			if (this.plugin.settings.notify) {
-				new Notice(`Last command: ${lastCommand}`);
+				new Notice(getCommandName(this.plugin.app, lastCommand));
 			}
 			this.plugin.app.commands.executeCommandById(lastCommand);
+		} finally {
+			this.isExecuting = false;
 		}
 	}
 
 	public async showCommandsList(): Promise<void> {
-		const lastCommands = this.instance.recentCommands;
+		const lastCommands = this.getCleanRecentCommands();
 
 		if (lastCommands.length) {
 			new LastCommandsModal(this.plugin).open();
@@ -35,30 +56,13 @@ export class CommandManager {
 		}
 	}
 
-	public async copyLastCommandId(): Promise<void> {
-		const lastCommand = this.instance.recentCommands[0];
-
-		if (lastCommand) {
-			try {
-				await navigator.clipboard.writeText(lastCommand);
-				new Notice('Command id copied in clipboard');
-			} catch (err) {
-				console.error(err);
-			}
-		} else {
-			new Notice('No last command');
-		}
-	}
-
 	// Opens command palette by default when no command is found
 	private handleNoCommand(): void {
+		new Notice('No last command(s).');
 		if (this.plugin.settings.ifNoCmdOpenPalette) {
-			new Notice('No last command.\nOpening command palette...');
 			setTimeout(() => {
 				this.plugin.app.commands.executeCommandById('command-palette:open');
 			}, 400);
-		} else {
-			new Notice('No last command.');
 		}
 	}
 }

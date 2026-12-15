@@ -1,5 +1,6 @@
-import RepeatLastCommands from './main.ts';
+import type RepeatLastCommands from './main.ts';
 import { App, Notice, type Command, type FuzzyMatch } from 'obsidian';
+import { formatAliasName } from './logic.ts';
 import type {
 	CommandPaletteModal,
 	CommandPalettePlugin,
@@ -72,18 +73,11 @@ export async function addAlias(
 	const value = result?.trim() ?? '';
 	const { commands } = plugin.app.commands;
 	const commandName = commands[selectedId].name;
-	let text: string;
-
-	// Remove any existing alias (format [alias])
-	const cleanedName = commandName.replace(/^\[.*?\]\s*/, '');
+	const text = formatAliasName(value, commandName);
 
 	if (value === '') {
-		// If no alias is provided, simply remove the existing alias
-		text = cleanedName;
 		delete aliases[selectedId];
 	} else {
-		// Add the new alias at the beginning of the name
-		text = `[${value}] ${cleanedName}`;
 		aliases[selectedId] = { name: text };
 	}
 

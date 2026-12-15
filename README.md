@@ -1,123 +1,68 @@
-# Repeat Last Commands
+# Repeat last commands
 
-An Obsidian plugin that enhances your workflow by allowing you to quickly repeat your most recently used commands.
+Quickly repeat recent Obsidian commands and manage your Command Palette (aliases, pins, hidden commands, hotkeys) and Quick Switcher previews straight from the keyboard.
 
-## Features
+## Contents
 
-- **Last Command**: Quickly execute the most recently used command
-- **Last Commands modal**: Access your recent command history in a menu
-- **Command Aliases**: Create custom names for frequently used commands (manageable in settings)
-- **Command Exclusions**: Hide/show specific commands from the command palette (manageable in settings)
-- **Keyboard Shortcuts**: Quickly configure shortcuts for commands directly from the palette
-- **Quick Switcher Preview**: Enhanced Obsidian native Quick Switcher with hover preview functionality (press `Ctrl+S` to toggle)
+- [Commands](#commands)
+- [Command Palette](#command-palette)
+- [Quick Switcher](#quick-switcher)
+- [Settings & Bulk Management](#settings--bulk-management)
+- [Installation](#installation)
+- [Development](#development)
 
-## How to Use
+---
 
-### Basic Commands
+## Commands
 
-- **Last Command**: Execute your most recently used command
-- **Last Commands modal**: Open a modal with your command history to select from
-- **Copy Command ID**: Copy the ID of the last executed command to clipboard
+- **`Repeat last commands: Last command`** — re-runs your most recent command immediately.
+- **`Repeat last commands: Last commands`** — opens your recent commands list (`Alt+I` excludes the selected entry from future history).
 
-### Quick Switcher Enhancement
+---
 
-When using the native Obsidian Quick Switcher:
+## Command Palette
 
-- Press **`Ctrl+S`** to toggle file preview
-- Hover over any file in the list to see its preview
-- The preview appears centered in the switcher modal
+![Command Palette shortcuts bar and excluded-from-history icon](img/command_palette.png)
 
-### Command Aliases
+| Shortcut | Action |
+| --- | --- |
+| `Alt+A` | Create, edit, or delete an alias for the selected command |
+| `Alt+P` | Pin or unpin the selected command |
+| `Alt+-` / `Alt++` | Hide the selected command / open the hidden commands list |
+| `Alt+I` | Toggle whether the command is tracked in `Last command(s)` |
+| `Alt+H` | Edit hotkey in Settings (reopens the Command Palette on close) |
 
-1. Open the command palette
-2. Press `Ctrl+A` (or your configured shortcut) when a command is selected
-3. Enter an alias name for the command
-4. The command will now appear with your custom name in the command palette
-5. You can manage all your aliases from the plugin settings
+---
 
-### Keyboard Shortcuts in Command Palette
+## Quick Switcher
 
-When the command palette is open, you can use these shortcuts:
+![Quick Switcher external files highlight and Alt+S preview shortcut](img/quick_switcher.png)
 
-- **`Ctrl+A`**: Create an alias for the selected command
-- **`Ctrl+P`**: Pin/unpin the selected command
-- **`Ctrl+-`**: Hide the selected command from the palette
-- **`Ctrl++`**: Open modal to manage hidden commands
-- **`Ctrl+H`**: Open hotkey settings for the selected command
+---
 
-## Settings
+## Settings & Bulk Management
 
-Each setting below will appear if you have created aliases or hidden commands:
+The palette shortcuts act on one command at a time. Open **Settings → Repeat last commands** for bulk operations and advanced management through the three highlighted modals:
 
-- **Command Aliases**: View and manage your custom command aliases
-    - Shows commands with custom names you've created
-    - You can remove aliases to restore original command names
+![Settings page highlighting the three bulk management modal buttons](img/settings_modals.png)
 
-- **Hidden Commands**: View and manage commands you've hidden from the command palette
-    - Shows commands you've excluded from the command palette
-    - You can restore hidden commands to make them visible again
+- **Manage excluded** — add commands by name via a searchable picker, remove individually, or `Remove all`.
+- **Manage aliases** — search, edit aliases inline (`Enter` to save, `Esc` to cancel), or `Delete all`.
+- **Manage hidden** — search and restore hidden commands individually or `Restore all`.
+
+---
 
 ## Installation
 
-1. Open Obsidian Settings
-2. Go to Community Plugins and disable Safe Mode
-3. Click Browse and search for "Repeat Last Commands"
-4. Install the plugin and enable it
+1. **Community Plugins**: **Settings → Community plugins → Browse**, search **Repeat last commands**, install, and enable.
+2. **Manual**: download `main.js`, `manifest.json`, and `styles.css` from [Releases](https://github.com/3C0D/obsidian-repeat-last-commands/releases) into `<vault>/.obsidian/plugins/repeat-last-commands/`.
 
-## Manual Installation
+## Development
 
-1. Download the latest release from the [releases page](https://github.com/3C0D/obsidian-repeat-last-commands/releases)
-2. Extract the zip file to your Obsidian plugins folder: `<vault>/.obsidian/plugins/`
-3. Enable the plugin in Obsidian settings
+- `yarn dev` — watch & build into `TestVault` (`.env`)
+- `yarn build` — type-check (`tsc`) & production build
+- `yarn real` — build & copy into `RealVault` (`.env`)
+- `yarn lint` — run ESLint
+- `yarn test` — run unit tests (`node --test`)
 
-## Support
-
-If you encounter any issues or have suggestions for improvements, please [open an issue](https://github.com/3C0D/obsidian-repeat-last-commands/issues) on GitHub.
-
-## License
-
-This project is licensed under the MIT License.
-
-## Development Environment Setup
-
-### File Structure
-
-- `main.ts` must be in the src folder
-- `styles.css` can be in the src folder or root folder
-
-### Development Options
-
-0. **First install yarn:** `npm install -g yarn`
-
-1. **Inside the vault's plugins folder:**
-    - Delete the `.env` file or put empty paths.
-
-2. **From another folder:**
-    - Set the vault paths in the `.env` file:
-        - `TestVault` for development
-        - `RealVault` for production simulation
-    - Necessary files will be automatically copied to the targeted vault
-
-### Available Commands
-
-- `yarn start`: Opens VS Code, runs `yarn install`, then `yarn dev`
-- `yarn dev`: For development
-- `yarn build`: Builds the project
-- `yarn real`: Simulates a traditional plugin installation in your REAL vault
-- `yarn bacp`: Builds, adds, commits, and pushes (prompts for commit message)
-- `yarn acp`: Adds, commits, and pushes (without building)
-- `yarn v` or `yarn update-version`: Updates version, modifies relevant files, then adds, commits, and pushes
-- `yarn release`: Creates a GitHub release (prompts for release title, can be multiline using `\n`)
-- `yarn lint`: Lints the project
-- `yarn lint:fix`: Fixes linting issues
-
-### Recommended Workflow
-
-1. `yarn start`
-2. `yarn bacp`
-3. `yarn v` (or `yarn update-version`)
-4. `yarn r` (or `yarn release`)
-
-### Additional Features
-
-- **obsidian-typings**: This template automatically includes obsidian-typings, providing access to additional types not present in the official API.
+MIT License · [Issues](https://github.com/3C0D/obsidian-repeat-last-commands/issues)
