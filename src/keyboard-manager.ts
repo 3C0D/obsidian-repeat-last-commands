@@ -169,24 +169,27 @@ export class KeyboardManager {
 			key: 'I',
 			modifiers: 'Alt',
 			scope: scope.keys[0].scope,
-			func: async (evt: KeyboardEvent) => {
+			func: (evt: KeyboardEvent) => {
 				evt?.preventDefault();
+				evt?.stopPropagation();
 				const { values, chooser } = getConditions(this.plugin);
-				const item = values?.[chooser.selectedItem]?.item;
+				const selectedItem = chooser.selectedItem;
+				const item = values?.[selectedItem]?.item;
 				if (!item) {
-					return;
+					return false;
 				}
-				const isExcluded = await toggleExcludeFromTracking(
-					this.plugin,
-					item.id,
-					item.name
-				);
-				const selectedEl = modal.modalEl?.querySelector<HTMLElement>(
-					'.suggestion-item.is-selected'
-				);
-				if (selectedEl) {
-					syncIgnoredFlair(selectedEl, isExcluded);
-				}
+				const selectedId = item.id;
+
+				void (async () => {
+					await toggleExcludeFromTracking(this.plugin, selectedId, item.name);
+					modal.updateSuggestions();
+					const { values: newValues, chooser: newChooser } = getConditions(
+						this.plugin
+					);
+					await getBackSelectionById(newChooser, newValues, selectedId);
+				})();
+
+				return false;
 			}
 		});
 	}

@@ -4,7 +4,7 @@ import type RepeatLastCommands from './main.ts';
 import { getModalCmdVars } from './cmd-utils.ts';
 import { shouldExcludeCommand } from './palette.ts';
 
-export function isUserExcludedFromTracking(
+function isUserExcludedFromTracking(
 	plugin: RepeatLastCommands,
 	commandId: string
 ): boolean {
@@ -13,7 +13,7 @@ export function isUserExcludedFromTracking(
 	);
 }
 
-export function syncIgnoredFlair(el: HTMLElement, ignored: boolean): void {
+function syncIgnoredFlair(el: HTMLElement, ignored: boolean): void {
 	const existing = el.querySelector('.rlc-ignored-flair');
 	if (!ignored) {
 		existing?.remove();
@@ -25,6 +25,7 @@ export function syncIgnoredFlair(el: HTMLElement, ignored: boolean): void {
 
 	let aux = el.querySelector<HTMLElement>('.suggestion-aux');
 	if (!aux) {
+		el.addClass('mod-complex');
 		aux = el.createDiv({ cls: 'suggestion-aux' });
 	}
 	const flair = aux.createSpan({
