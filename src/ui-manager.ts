@@ -24,8 +24,8 @@ export class UIManager {
 		modalEl: HTMLElement,
 		markerClass: string,
 		shortcuts: {
-			mod: string;
-			keys: { text: string; color?: string }[];
+			mod?: string;
+			keys?: { text: string; color?: string }[];
 			label: string;
 		}[]
 	): void {
@@ -43,34 +43,44 @@ export class UIManager {
 				const div = document.createElement('div');
 				div.className = `prompt-instruction ${markerClass}`;
 
-				const cmdSpan = document.createElement('span');
-				cmdSpan.className = 'prompt-instruction-command';
-				cmdSpan.style.color = 'var(--interactive-accent)';
-				cmdSpan.style.fontWeight = 'bold';
-				cmdSpan.append(`${mod} `);
+				if (mod || keys?.length) {
+					const cmdSpan = document.createElement('span');
+					cmdSpan.className = 'prompt-instruction-command';
+					cmdSpan.style.color = 'var(--interactive-accent)';
+					cmdSpan.style.fontWeight = 'bold';
+					if (mod) {
+						cmdSpan.append(`${mod} `);
+					}
 
-				keys.forEach(({ text, color }, idx) => {
-					if (idx > 0) {
-						const sep = document.createElement('span');
-						sep.textContent = '/';
-						sep.style.color = 'var(--text-muted)';
-						sep.style.fontWeight = 'normal';
-						cmdSpan.append(sep);
-					}
-					const keySpan = document.createElement('span');
-					keySpan.textContent = text;
-					if (color) {
-						keySpan.style.color = color;
-						keySpan.style.fontWeight = '800';
-						keySpan.style.fontSize = '1.15em';
-					}
-					cmdSpan.append(keySpan);
-				});
+					keys?.forEach(({ text, color }, idx) => {
+						if (idx > 0) {
+							const sep = document.createElement('span');
+							sep.textContent = '/';
+							sep.style.color = 'var(--text-muted)';
+							sep.style.fontWeight = 'normal';
+							cmdSpan.append(sep);
+						}
+						const keySpan = document.createElement('span');
+						keySpan.textContent = text;
+						if (color) {
+							keySpan.style.color = color;
+							keySpan.style.fontWeight = '800';
+							keySpan.style.lineHeight = '1';
+						}
+						cmdSpan.append(keySpan);
+					});
+
+					div.append(cmdSpan);
+				}
 
 				const labelSpan = document.createElement('span');
 				labelSpan.textContent = label;
+				if (!mod && !keys?.length) {
+					labelSpan.style.color = 'var(--text-muted)';
+					labelSpan.style.fontStyle = 'italic';
+				}
 
-				div.append(cmdSpan, labelSpan);
+				div.append(labelSpan);
 				instructions.prepend(div);
 			});
 		}
@@ -85,18 +95,19 @@ export class UIManager {
 			return;
 		}
 		this.addInstructions(modal.modalEl, 'palette-info', [
+			{ label: '* more in settings' },
 			{ mod: 'alt', keys: [{ text: 'h' }], label: 'edit hotkey' },
-			{ mod: 'alt', keys: [{ text: 'i' }], label: 'not/in last cmd(s)' },
+			{ mod: 'alt', keys: [{ text: 'i' }], label: 'not/in last cmd(s)*' },
 			{
 				mod: 'alt',
 				keys: [
 					{ text: '-', color: 'var(--text-error, var(--color-red))' },
 					{ text: '+', color: 'var(--text-success, var(--color-green))' }
 				],
-				label: 'hide/show'
+				label: 'hide/show*'
 			},
 			{ mod: 'alt', keys: [{ text: 'p' }], label: 'pin' },
-			{ mod: 'alt', keys: [{ text: 'a' }], label: 'alias' }
+			{ mod: 'alt', keys: [{ text: 'a' }], label: 'alias*' }
 		]);
 	}
 
