@@ -8,6 +8,7 @@ import { KeyboardManager } from './keyboard-manager.ts';
 import { registerCommandFilter } from './command-filter.ts';
 import { UIManager } from './ui-manager.ts';
 import { RLCSettingTab } from './settings.ts';
+import { cleanupHoverPreview } from './switcher.ts';
 
 export default class RepeatLastCommands extends Plugin {
 	settings!: RLCSettings;
@@ -81,6 +82,8 @@ export default class RepeatLastCommands extends Plugin {
 	}
 
 	onunload(): void {
+		// Clean up any active quick switcher preview scope
+		cleanupHoverPreview();
 		// Remove all aliases when plugin is disabled
 		this.removeAllAliases();
 	}

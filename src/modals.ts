@@ -166,6 +166,7 @@ export class AliasManagementModal extends Modal {
 	private hasChanges = false;
 	private searchQuery = '';
 	private editingCommandId: string | null = null;
+	private editScope: Scope | null = null;
 	private deleteAllBtn?: HTMLButtonElement;
 
 	constructor(
@@ -174,6 +175,24 @@ export class AliasManagementModal extends Modal {
 		public onChangesSaved?: () => void
 	) {
 		super(app);
+	}
+
+	private popEditScope(): void {
+		if (this.editScope) {
+			this.app.keymap.popScope(this.editScope);
+			this.editScope = null;
+		}
+	}
+
+	private pushEditScope(onCancel: () => void): void {
+		this.popEditScope();
+		const scope = new Scope(this.scope);
+		scope.register([], 'Escape', () => {
+			onCancel();
+			return false;
+		});
+		this.editScope = scope;
+		this.app.keymap.pushScope(scope);
 	}
 
 	onOpen(): void {
@@ -242,6 +261,7 @@ export class AliasManagementModal extends Modal {
 	}
 
 	private renderList(listEl: HTMLElement): void {
+		this.popEditScope();
 		listEl.empty();
 		const entries = Object.entries(this.plugin.settings.aliases ?? {});
 		const filtered = entries.filter(([, aliasData]) =>
@@ -259,6 +279,11 @@ export class AliasManagementModal extends Modal {
 			const originalName = aliasMatch ? aliasMatch[2] : aliasData.name;
 
 			if (this.editingCommandId === commandId) {
+				this.pushEditScope(() => {
+					this.editingCommandId = null;
+					this.renderList(listEl);
+				});
+
 				let draftValue = currentAlias;
 				const saveEdit = async (): Promise<void> => {
 					const trimmed = draftValue.trim();
@@ -280,6 +305,7 @@ export class AliasManagementModal extends Modal {
 					await this.plugin.saveSettings();
 					this.hasChanges = true;
 					this.editingCommandId = null;
+					this.popEditScope();
 
 					const remaining = Object.keys(this.plugin.settings.aliases).length;
 					if (remaining === 0) {
@@ -305,11 +331,6 @@ export class AliasManagementModal extends Modal {
 								evt.preventDefault();
 								evt.stopPropagation();
 								void saveEdit();
-							} else if (evt.key === 'Escape') {
-								evt.preventDefault();
-								evt.stopPropagation();
-								this.editingCommandId = null;
-								this.renderList(listEl);
 							}
 						});
 						// Focus and select after mounting
@@ -383,6 +404,7 @@ export class AliasManagementModal extends Modal {
 	}
 
 	onClose(): void {
+		this.popEditScope();
 		const { contentEl } = this;
 		contentEl.empty();
 		if (this.hasChanges) {

@@ -1,6 +1,6 @@
 import type RepeatLastCommands from './main.ts';
 import { getModalCmdVars } from './cmd-utils.ts';
-import { setupHoverPreview } from './switcher.ts';
+import { cleanupHoverPreview, setupHoverPreview } from './switcher.ts';
 
 /**
  * Manages UI-related functionality for the plugin
@@ -105,6 +105,7 @@ export class UIManager {
 			const closeObserver = new MutationObserver(() => {
 				if (!document.body.contains(modalEl)) {
 					closeObserver.disconnect();
+					cleanupHoverPreview();
 					delete modalEl.dataset.hoverSetup;
 				}
 			});

@@ -1,5 +1,51 @@
 import type RepeatLastCommands from './main.ts';
-import { MarkdownView } from 'obsidian';
+import { MarkdownView, Scope } from 'obsidian';
+
+let activePreviewCleanup: (() => void) | null = null;
+
+export function cleanupHoverPreview(): void {
+	activePreviewCleanup?.();
+	activePreviewCleanup = null;
+}
+
+function attachPreviewEscapeScope(
+	plugin: RepeatLastCommands,
+	modalEl: HTMLElement,
+	switcherModal: any,
+	popover: HTMLElement
+): void {
+	cleanupHoverPreview();
+
+	const previewScope = new Scope(switcherModal?.scope);
+	let cleaned = false;
+
+	const dismissObserver = new MutationObserver(() => {
+		if (!document.body.contains(popover) || !document.body.contains(modalEl)) {
+			cleanup();
+		}
+	});
+
+	const cleanup = (): void => {
+		if (cleaned) return;
+		cleaned = true;
+		dismissObserver.disconnect();
+		plugin.app.keymap.popScope(previewScope);
+		if (activePreviewCleanup === cleanup) {
+			activePreviewCleanup = null;
+		}
+	};
+
+	previewScope.register([], 'Escape', () => {
+		document.querySelectorAll('.hover-popover').forEach((p) => p.remove());
+		cleanup();
+		modalEl.querySelector<HTMLInputElement>('.prompt-input')?.focus();
+		return false;
+	});
+
+	activePreviewCleanup = cleanup;
+	plugin.app.keymap.pushScope(previewScope);
+	dismissObserver.observe(document.body, { childList: true, subtree: true });
+}
 
 export function setupHoverPreview(
 	plugin: RepeatLastCommands,
@@ -60,6 +106,7 @@ function showPreviewForSelected(
 	});
 
 	// Force recreation of popover
+	cleanupHoverPreview();
 	document.querySelector('.hover-popover')?.remove();
 
 	const popoverObserver = new MutationObserver(() => {
@@ -67,6 +114,7 @@ function showPreviewForSelected(
 		if (popover) {
 			clearTimeout(safetyTimeout);
 			popoverObserver.disconnect();
+			attachPreviewEscapeScope(plugin, modalEl, switcherModal, popover);
 			setTimeout(() => {
 				const p = document.querySelector('.hover-popover') as HTMLElement;
 				if (!p) return;
