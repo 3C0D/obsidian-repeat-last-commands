@@ -12,15 +12,28 @@ function attachPreviewEscapeScope(
 	plugin: RepeatLastCommands,
 	modalEl: HTMLElement,
 	switcherModal: any,
-	popover: HTMLElement
+	popover: HTMLElement,
+	hoverParent: any,
+	targetEl: HTMLElement
 ): void {
 	cleanupHoverPreview();
 
 	const previewScope = new Scope(switcherModal?.scope);
 	let cleaned = false;
 
+	const dismissPopover = (): void => {
+		// Notify Obsidian's hover target and hide its HoverPopover instance so it cannot re-appear
+		targetEl.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
+		targetEl.dispatchEvent(new MouseEvent('mouseleave', { bubbles: false }));
+		hoverParent?.hoverPopover?.hide?.();
+		document.querySelectorAll('.hover-popover').forEach((p) => p.remove());
+	};
+
 	const dismissObserver = new MutationObserver(() => {
-		if (!document.body.contains(popover) || !document.body.contains(modalEl)) {
+		if (!document.body.contains(modalEl)) {
+			dismissPopover();
+			cleanup();
+		} else if (!document.body.contains(popover)) {
 			cleanup();
 		}
 	});
@@ -36,7 +49,7 @@ function attachPreviewEscapeScope(
 	};
 
 	previewScope.register([], 'Escape', () => {
-		document.querySelectorAll('.hover-popover').forEach((p) => p.remove());
+		dismissPopover();
 		cleanup();
 		modalEl.querySelector<HTMLInputElement>('.prompt-input')?.focus();
 		return false;
@@ -89,6 +102,13 @@ function showPreviewForSelected(
 		plugin.app.metadataCache.getFirstLinkpathDest(path, '');
 	if (!file) return;
 	const activeView = plugin.app.workspace.getActiveViewOfType(MarkdownView);
+	const hoverParent = activeView ?? switcherModal;
+
+	// Cleanly hide any existing popover before triggering a new one
+	cleanupHoverPreview();
+	hoverParent?.hoverPopover?.hide?.();
+	document.querySelector('.hover-popover')?.remove();
+
 	const rect = selected.getBoundingClientRect();
 	const event = new MouseEvent('mouseover', {
 		bubbles: true,
@@ -99,22 +119,25 @@ function showPreviewForSelected(
 	plugin.app.workspace.trigger('hover-link', {
 		event,
 		source: 'switcher',
-		hoverParent: activeView ?? switcherModal,
+		hoverParent,
 		targetEl: selected,
 		linktext: file.path,
 		sourcePath: ''
 	});
-
-	// Force recreation of popover
-	cleanupHoverPreview();
-	document.querySelector('.hover-popover')?.remove();
 
 	const popoverObserver = new MutationObserver(() => {
 		const popover = document.querySelector('.hover-popover') as HTMLElement;
 		if (popover) {
 			clearTimeout(safetyTimeout);
 			popoverObserver.disconnect();
-			attachPreviewEscapeScope(plugin, modalEl, switcherModal, popover);
+			attachPreviewEscapeScope(
+				plugin,
+				modalEl,
+				switcherModal,
+				popover,
+				hoverParent,
+				selected
+			);
 			setTimeout(() => {
 				const p = document.querySelector('.hover-popover') as HTMLElement;
 				if (!p) return;
