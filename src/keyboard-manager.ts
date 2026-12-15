@@ -6,7 +6,12 @@ import {
 	getBackSelection,
 	getBackSelectionById
 } from './cmd-utils.ts';
-import { AliasModal, hideCmd, ExcludedCommandsModal } from './modals.ts';
+import {
+	AliasModal,
+	hideCmd,
+	ExcludedCommandsModal,
+	toggleExcludeFromTracking
+} from './modals.ts';
 import type {
 	CommandPaletteModal,
 	CommandPalettePlugin,
@@ -26,6 +31,7 @@ export class KeyboardManager {
 		this.registerAliasCommand(scope);
 		this.registerShowCommand(scope, modal);
 		this.registerHideCommand(scope, modal);
+		this.registerExcludeTrackingCommand(scope);
 		this.registerHotkeyCommand(scope, modal);
 	}
 
@@ -151,6 +157,23 @@ export class KeyboardManager {
 					);
 					await getBackSelectionById(newChooser, newValues, nextItemId);
 				}, 50);
+			}
+		});
+	}
+
+	private registerExcludeTrackingCommand(scope: Scope): void {
+		scope.keys.push({
+			key: 'E',
+			modifiers: 'Alt',
+			scope: scope.keys[0].scope,
+			func: async (evt: KeyboardEvent) => {
+				evt?.preventDefault();
+				const { values, chooser } = getConditions(this.plugin);
+				const item = values?.[chooser.selectedItem]?.item;
+				if (!item) {
+					return;
+				}
+				await toggleExcludeFromTracking(this.plugin, item.id, item.name);
 			}
 		});
 	}

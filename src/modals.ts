@@ -3,6 +3,7 @@ import {
 	Command,
 	FuzzySuggestModal,
 	Modal,
+	Notice,
 	Scope,
 	SearchComponent,
 	Setting,
@@ -16,6 +17,32 @@ import type { LastCommand } from './global.d.ts';
 export class LastCommandsModal extends SuggestModal<LastCommand> {
 	constructor(public plugin: RepeatLastCommands) {
 		super(plugin.app);
+		this.scope.register(['Alt'], 'E', (evt: KeyboardEvent) => {
+			evt.preventDefault();
+			const chooser = (this as any).chooser;
+			const raw = chooser?.values?.[chooser.selectedItem];
+			const selected: LastCommand | undefined = Array.isArray(raw)
+				? raw
+				: raw?.item;
+			if (!selected) return false;
+
+			void toggleExcludeFromTracking(this.plugin, selected[0], selected[1]).then(
+				() => {
+					const { instance } = getModalCmdVars(this.plugin);
+					if (instance.recentCommands.length === 0) {
+						this.close();
+					} else {
+						(this as any).updateSuggestions?.();
+					}
+				}
+			);
+			return false;
+		});
+	}
+
+	onOpen(): void {
+		super.onOpen();
+		this.plugin.uiManager.addInfoToLastCommands(this.modalEl);
 	}
 
 	getSuggestions(query: string): LastCommand[] {
@@ -765,6 +792,32 @@ export class ExcludedTrackingModal extends Modal {
 			this.onChangesSaved?.();
 		}
 	}
+}
+
+export async function toggleExcludeFromTracking(
+	plugin: RepeatLastCommands,
+	commandId: string,
+	commandName: string
+): Promise<boolean> {
+	const excluded = plugin.settings.userExcludedIDs;
+	const existingIndex = excluded.indexOf(commandId);
+
+	if (existingIndex > -1) {
+		excluded.splice(existingIndex, 1);
+		await plugin.saveSettings();
+		new Notice(`Included again in Last Commands: ${commandName}`);
+		return false;
+	}
+
+	excluded.push(commandId);
+	const { instance } = getModalCmdVars(plugin);
+	const recentIdx = instance.recentCommands.indexOf(commandId);
+	if (recentIdx > -1) {
+		instance.recentCommands.splice(recentIdx, 1);
+	}
+	await plugin.saveSettings();
+	new Notice(`Excluded from Last Commands: ${commandName}`);
+	return true;
 }
 
 export async function hideCmd(
