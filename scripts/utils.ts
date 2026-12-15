@@ -122,7 +122,9 @@ export function gitExec(command: string): void {
 }
 
 /**
- * Ensure Git repository is synchronized with remote before pushing
+ * Ensure Git repository is synchronized with remote before modifying or pushing.
+ * Uses fast-forward only (`--ff-only`) to avoid creating merge commits or leaving
+ * the working tree stuck in an unresolved merge conflict.
  */
 export async function ensureGitSync(): Promise<void> {
   try {
@@ -135,14 +137,15 @@ export async function ensureGitSync(): Promise<void> {
     const status = execSync('git status --porcelain -b', { encoding: 'utf8' });
 
     if (status.includes('behind')) {
-      console.log('📥 Branch behind remote. Pulling changes...');
-      execSync('git pull', { stdio: 'inherit' });
-      console.log('✅ Successfully pulled remote changes');
+      console.log('📥 Branch behind remote. Fast-forwarding...');
+      execSync('git pull --ff-only', { stdio: 'inherit' });
+      console.log('✅ Successfully synchronized with remote');
     } else {
       console.log('✅ Repository is synchronized with remote');
     }
   } catch (error: any) {
-    console.error(`❌ Git sync failed: ${error.message}`);
+    console.error(`❌ Git sync failed (fast-forward not possible): ${error.message}`);
+    console.error("💡 Run 'git status' and sync your branch manually before retrying.");
     throw error;
   }
 }

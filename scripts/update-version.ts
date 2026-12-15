@@ -88,7 +88,12 @@ async function updateManifestVersions(targetVersion: string): Promise<void> {
 
 async function updateVersion(): Promise<void> {
   try {
-    const currentVersion = process.env.npm_package_version || "1.0.0";
+    // Sync with remote BEFORE reading or modifying any files so we never
+    // bump version on top of an outdated branch and trigger a merge conflict.
+    await ensureGitSync();
+
+    const pkg = JSON.parse(await readFile("package.json", "utf8"));
+    const currentVersion = pkg.version || process.env.npm_package_version || "1.0.0";
     const targetVersion = await getTargetVersion(currentVersion);
 
     if (!targetVersion) {
@@ -112,9 +117,6 @@ async function updateVersion(): Promise<void> {
     }
 
     try {
-      // Ensure Git is synchronized before pushing
-      await ensureGitSync();
-
       gitExec("git push");
       console.log(`Version successfully updated to ${targetVersion} and pushed.`);
     } catch (pushError) {
