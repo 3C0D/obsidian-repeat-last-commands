@@ -283,7 +283,7 @@ export class AliasManagementModal extends Modal {
 
 					const remaining = Object.keys(this.plugin.settings.aliases).length;
 					if (remaining === 0) {
-						this.render();
+						this.close();
 					} else {
 						if (this.deleteAllBtn) {
 							this.deleteAllBtn.setText(`Delete all (${remaining})`);
@@ -367,7 +367,7 @@ export class AliasManagementModal extends Modal {
 									this.plugin.settings.aliases
 								).length;
 								if (remaining === 0) {
-									this.render();
+									this.close();
 								} else {
 									if (this.deleteAllBtn) {
 										this.deleteAllBtn.setText(
@@ -499,7 +499,7 @@ export class ExcludedCommandsModal extends Modal {
 				this.plugin.settings.excludeCommands = [];
 				await this.plugin.saveSettings();
 				this.hasChanges = true;
-				this.render();
+				this.close();
 			});
 		});
 	}
@@ -532,7 +532,7 @@ export class ExcludedCommandsModal extends Modal {
 							this.hasChanges = true;
 							const remaining = this.plugin.settings.excludeCommands.length;
 							if (remaining === 0) {
-								this.render();
+								this.close();
 							} else {
 								if (this.restoreAllBtn) {
 									this.restoreAllBtn.setText(
