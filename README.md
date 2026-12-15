@@ -30,7 +30,7 @@ Quickly repeat recent Obsidian commands and manage your Command Palette (aliases
 | `Alt+P` | Pin or unpin the selected command |
 | `Alt+-` / `Alt++` | Hide the selected command / open the hidden commands list |
 | `Alt+I` | Toggle whether the command is tracked in `Last command(s)` |
-| `Alt+H` | Open Obsidian Hotkeys filtered to the selected command |
+| `Alt+H` | Edit hotkey in Settings (reopens the Command Palette on close) |
 
 ---
 
