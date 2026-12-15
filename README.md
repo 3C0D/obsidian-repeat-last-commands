@@ -41,7 +41,7 @@ When the command palette is open, you can use these shortcuts:
 - **`Alt+P`**: Pin/unpin the selected command
 - **`Alt+-`**: Hide the selected command from the palette
 - **`Alt++`**: Open modal to manage hidden commands
-- **`Alt+I`**: Ignore/re-include the selected command in Last Commands history (also available in Last Commands modal)
+- **`Alt+I`**: Ignore/re-include the selected command in last command(s) history (also available in Last commands modal)
 - **`Alt+H`**: Open hotkey settings for the selected command
 
 ## Settings

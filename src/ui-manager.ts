@@ -73,18 +73,18 @@ export class UIManager {
 		}
 		this.addInstructions(modal.modalEl, 'palette-info', [
 			{ mod: 'alt', key: 'h', label: 'edit hotkey' },
-			{ mod: 'alt', key: 'i', label: 'not in last cmds' },
-			{
-				mod: 'alt',
-				key: '-',
-				label: 'hide cmd',
-				keyColor: 'var(--text-error, var(--color-red))'
-			},
+			{ mod: 'alt', key: 'i', label: 'not/in last cmd(s)' },
 			{
 				mod: 'alt',
 				key: '+',
 				label: 'show hidden',
 				keyColor: 'var(--text-success, var(--color-green))'
+			},
+			{
+				mod: 'alt',
+				key: '-',
+				label: 'hide cmd',
+				keyColor: 'var(--text-error, var(--color-red))'
 			},
 			{ mod: 'alt', key: 'p', label: 'pin' },
 			{ mod: 'alt', key: 'a', label: 'alias' }
@@ -96,7 +96,7 @@ export class UIManager {
 	 */
 	public addInfoToLastCommands(modalEl: HTMLElement): void {
 		this.addInstructions(modalEl, 'last-commands-info', [
-			{ mod: 'alt', key: 'i', label: 'not in last cmds' }
+			{ mod: 'alt', key: 'i', label: 'not in last cmd(s)' }
 		]);
 	}
 

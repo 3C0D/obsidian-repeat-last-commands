@@ -60,7 +60,7 @@ export class RLCSettingTab extends PluginSettingTab {
 
 		const trackedExcludedCount = this.plugin.settings.userExcludedIDs.length;
 		new Setting(containerEl)
-			.setName('Excluded from last commands tracking')
+			.setName('Excluded from last command(s) tracking')
 			.setDesc(
 				'Choose commands that should not appear in your recent commands history'
 			)

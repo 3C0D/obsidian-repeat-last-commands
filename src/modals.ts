@@ -697,13 +697,13 @@ export class ExcludedTrackingModal extends Modal {
 		const { contentEl } = this;
 		contentEl.empty();
 		contentEl.addClass('rlc-manage-modal-content');
-		this.titleEl.setText('Excluded from last commands tracking');
+		this.titleEl.setText('Excluded from last command(s) tracking');
 
 		const excluded = this.plugin.settings.userExcludedIDs;
 
 		if (excluded.length === 0) {
 			contentEl.createEl('p', {
-				text: 'No commands are excluded from last commands tracking yet.'
+				text: 'No commands are excluded from last command(s) tracking yet.'
 			});
 			new Setting(contentEl).addButton((btn) => {
 				btn.setButtonText('Add command')
@@ -805,7 +805,7 @@ export async function toggleExcludeFromTracking(
 	if (existingIndex > -1) {
 		excluded.splice(existingIndex, 1);
 		await plugin.saveSettings();
-		new Notice(`Included again in last commands: ${commandName}`);
+		new Notice(`Included again in last command(s): ${commandName}`);
 		return false;
 	}
 
@@ -816,7 +816,7 @@ export async function toggleExcludeFromTracking(
 		instance.recentCommands.splice(recentIdx, 1);
 	}
 	await plugin.saveSettings();
-	new Notice(`Excluded from last commands: ${commandName}`);
+	new Notice(`Excluded from last command(s): ${commandName}`);
 	return true;
 }
 

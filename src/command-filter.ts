@@ -30,7 +30,7 @@ function syncIgnoredFlair(el: HTMLElement, ignored: boolean): void {
 	}
 	const flair = aux.createSpan({
 		cls: 'suggestion-flair rlc-ignored-flair',
-		attr: { 'aria-label': 'Not in last commands' }
+		attr: { 'aria-label': 'Not in last command(s)' }
 	});
 	setIcon(flair, 'history');
 
