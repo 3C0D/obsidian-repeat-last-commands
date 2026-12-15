@@ -73,7 +73,7 @@ export class UIManager {
 		}
 		this.addInstructions(modal.modalEl, 'palette-info', [
 			{ mod: 'alt', key: 'h', label: 'edit hotkey' },
-			{ mod: 'alt', key: 'e', label: 'exclude from last command' },
+			{ mod: 'alt', key: 'i', label: 'not in last cmds' },
 			{
 				mod: 'alt',
 				key: '-',
@@ -96,7 +96,7 @@ export class UIManager {
 	 */
 	public addInfoToLastCommands(modalEl: HTMLElement): void {
 		this.addInstructions(modalEl, 'last-commands-info', [
-			{ mod: 'alt', key: 'e', label: 'exclude from last command' }
+			{ mod: 'alt', key: 'i', label: 'not in last cmds' }
 		]);
 	}
 

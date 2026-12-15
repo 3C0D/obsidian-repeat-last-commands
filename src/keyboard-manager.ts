@@ -163,7 +163,7 @@ export class KeyboardManager {
 
 	private registerExcludeTrackingCommand(scope: Scope): void {
 		scope.keys.push({
-			key: 'E',
+			key: 'I',
 			modifiers: 'Alt',
 			scope: scope.keys[0].scope,
 			func: async (evt: KeyboardEvent) => {

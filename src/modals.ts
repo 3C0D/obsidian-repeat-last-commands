@@ -17,7 +17,7 @@ import type { LastCommand } from './global.d.ts';
 export class LastCommandsModal extends SuggestModal<LastCommand> {
 	constructor(public plugin: RepeatLastCommands) {
 		super(plugin.app);
-		this.scope.register(['Alt'], 'E', (evt: KeyboardEvent) => {
+		this.scope.register(['Alt'], 'I', (evt: KeyboardEvent) => {
 			evt.preventDefault();
 			const chooser = (this as any).chooser;
 			const raw = chooser?.values?.[chooser.selectedItem];
