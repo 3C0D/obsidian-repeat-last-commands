@@ -1,122 +1,92 @@
-# Repeat Last Commands
+# Repeat last commands
 
-An Obsidian plugin that enhances your workflow by allowing you to quickly repeat your most recently used commands.
+Quickly repeat recent Obsidian commands and manage your Command Palette (aliases, pins, hidden commands, hotkeys) and Quick Switcher previews straight from the keyboard.
 
-## Features
+## Contents
 
-- **Last command**: Quickly execute the most recently used command
-- **Last commands**: Access your recent command history in a menu
-- **Command Aliases**: Create custom names for frequently used commands (manageable in settings)
-- **Command Exclusions**: Hide/show specific commands from the command palette (manageable in settings)
-- **Keyboard Shortcuts**: Quickly configure shortcuts for commands directly from the palette
-- **Quick Switcher Preview**: Enhanced Obsidian native Quick Switcher with file preview (press `Alt+S` to preview the selected file)
+- [Commands](#commands)
+- [Command Palette Shortcuts](#command-palette-shortcuts)
+- [Quick Switcher Preview](#quick-switcher-preview)
+- [Settings & Bulk Management](#settings--bulk-management)
+- [Installation](#installation)
+- [Development](#development)
 
-## How to Use
+---
 
-### Basic Commands
+## Commands
 
-- **Last command**: Execute your most recently used command
-- **Last commands**: Open a modal with your command history to select from
+- **`Repeat last commands: Last command`** — immediately re-runs your most recent command (optional notice shows the command name).
+- **`Repeat last commands: Last commands`** — opens a list of your recent commands to pick from. Press **`Alt+I`** on any entry to exclude it from recent history.
 
-### Quick Switcher Enhancement
+---
 
-When using the native Obsidian Quick Switcher:
+## Command Palette Shortcuts
 
-- Press **`Alt+S`** to display a preview of the selected file
-- Press **`Escape`** once to close the preview, and a second time to close the Quick Switcher
+All shortcuts are shown directly in the Command Palette footer bar:
 
-### Command Aliases
+| Shortcut | Action |
+| --- | --- |
+| `Alt+A` | Create, edit, or delete an alias for the selected command |
+| `Alt+P` | Pin or unpin the selected command |
+| `Alt+-` / `Alt++` | Hide the selected command / open the hidden commands list |
+| `Alt+I` | Toggle whether the selected command is tracked in `Last command(s)` (marked with a slashed history icon) |
+| `Alt+H` | Open Obsidian Hotkeys filtered to the selected command |
 
-1. Open the command palette
-2. Press `Alt+A` (or your configured shortcut) when a command is selected
-3. Enter an alias name for the command
-4. The command will now appear with your custom name in the command palette
-5. You can manage all your aliases from the plugin settings
+Items marked with `*` in the footer bar have additional management tools in **Settings**.
 
-### Keyboard Shortcuts in Command Palette
+---
 
-When the command palette is open, you can use these shortcuts:
+## Quick Switcher Preview
 
-- **`Alt+A`**: Create an alias for the selected command
-- **`Alt+P`**: Pin/unpin the selected command
-- **`Alt+-`**: Hide the selected command from the palette
-- **`Alt++`**: Open modal to manage hidden commands
-- **`Alt+I`**: Ignore/re-include the selected command in last command(s) history (also available in Last commands modal)
-- **`Alt+H`**: Open hotkey settings for the selected command
+- Press **`Alt+S`** to preview the selected vault file.
+- Press **`Escape`** once to close the preview, and a second time to close the Quick Switcher.
+- Files opened from outside the vault (`file:...`) are highlighted in warning color; pressing `Alt+S` on them shows a notice since Obsidian previews only work for vault files.
 
-## Settings
+---
 
-Each setting below will appear if you have created aliases or hidden commands:
+## Settings & Bulk Management
 
-- **Command Aliases**: View and manage your custom command aliases
-    - Shows commands with custom names you've created
-    - You can remove aliases to restore original command names
+Open **Settings → Repeat last commands** for options organized into:
 
-- **Hidden Commands**: View and manage commands you've hidden from the command palette
-    - Shows commands you've excluded from the command palette
-    - You can restore hidden commands to make them visible again
+- **Repeat last command(s)** — open palette when history is empty, track shortcut-triggered commands, keep history across restarts, and manage tracking exclusions.
+- **Last command** — toggle execution notice.
+- **Last commands (modal)** — maximum number of recent commands to display.
+- **Command palette management** — bulk management modals for aliases and hidden commands.
+
+### Why use the Settings modals?
+
+The palette shortcuts handle one command at a time; the three Settings modals (**Manage excluded**, **Manage aliases**, **Manage hidden**) add:
+
+- **Search** across all your excluded commands, aliases, or hidden commands.
+- **Inline alias editing** without reopening the Command Palette.
+- **Command picker** to exclude any command from tracking by name (no command IDs needed).
+- **Bulk actions** (`Delete all` / `Restore all` / `Remove all`, with confirmation) to clean up multiple items at once.
+
+---
 
 ## Installation
 
-1. Open Obsidian Settings
-2. Go to Community Plugins and disable Safe Mode
-3. Click Browse and search for "Repeat Last Commands"
-4. Install the plugin and enable it
+### Community Plugins
 
-## Manual Installation
+1. Open **Settings → Community plugins** and turn off Restricted Mode.
+2. Click **Browse**, search for **Repeat last commands**, install, and enable.
 
-1. Download the latest release from the [releases page](https://github.com/3C0D/obsidian-repeat-last-commands/releases)
-2. Extract the zip file to your Obsidian plugins folder: `<vault>/.obsidian/plugins/`
-3. Enable the plugin in Obsidian settings
+### Manual
 
-## Support
+1. Download the latest release from [GitHub Releases](https://github.com/3C0D/obsidian-repeat-last-commands/releases).
+2. Extract `main.js`, `manifest.json`, and `styles.css` into `<vault>/.obsidian/plugins/repeat-last-commands/`.
+3. Enable the plugin in Obsidian Settings.
 
-If you encounter any issues or have suggestions for improvements, please [open an issue](https://github.com/3C0D/obsidian-repeat-last-commands/issues) on GitHub.
+---
+
+## Development
+
+- **`yarn install`** — install dependencies.
+- **`yarn dev`** — watch and rebuild into the `TestVault` configured in `.env`.
+- **`yarn build`** — type-check (`tsc`) and build for production.
+- **`yarn real`** — build and copy into the `RealVault` configured in `.env`.
+- **`yarn lint`** / **`yarn lint:fix`** — run ESLint.
 
 ## License
 
-This project is licensed under the MIT License.
-
-## Development Environment Setup
-
-### File Structure
-
-- `main.ts` must be in the src folder
-- `styles.css` can be in the src folder or root folder
-
-### Development Options
-
-0. **First install yarn:** `npm install -g yarn`
-
-1. **Inside the vault's plugins folder:**
-    - Delete the `.env` file or put empty paths.
-
-2. **From another folder:**
-    - Set the vault paths in the `.env` file:
-        - `TestVault` for development
-        - `RealVault` for production simulation
-    - Necessary files will be automatically copied to the targeted vault
-
-### Available Commands
-
-- `yarn start`: Opens VS Code, runs `yarn install`, then `yarn dev`
-- `yarn dev`: For development
-- `yarn build`: Builds the project
-- `yarn real`: Simulates a traditional plugin installation in your REAL vault
-- `yarn bacp`: Builds, adds, commits, and pushes (prompts for commit message)
-- `yarn acp`: Adds, commits, and pushes (without building)
-- `yarn v` or `yarn update-version`: Updates version, modifies relevant files, then adds, commits, and pushes
-- `yarn release`: Creates a GitHub release (prompts for release title, can be multiline using `\n`)
-- `yarn lint`: Lints the project
-- `yarn lint:fix`: Fixes linting issues
-
-### Recommended Workflow
-
-1. `yarn start`
-2. `yarn bacp`
-3. `yarn v` (or `yarn update-version`)
-4. `yarn r` (or `yarn release`)
-
-### Additional Features
-
-- **obsidian-typings**: This template automatically includes obsidian-typings, providing access to additional types not present in the official API.
+MIT — issues and suggestions welcome on [GitHub Issues](https://github.com/3C0D/obsidian-repeat-last-commands/issues).
