@@ -36,11 +36,18 @@ export function onCommandTrigger(plugin: RepeatLastCommands): any {
 				const result =
 					originalMethod && originalMethod.call(this, command, event);
 
-				// Track commands executed via shortcuts if setting is enabled
-				if (
-					plugin.settings.includeShortcuts &&
-					!shouldExcludeCommand(plugin.settings, commandId)
-				) {
+				// Strip excluded commands if Obsidian's Command Palette pushed them, or track shortcut commands
+				if (shouldExcludeCommand(plugin.settings, commandId)) {
+					try {
+						const { instance } = getModalCmdVars(plugin);
+						const index = instance.recentCommands?.indexOf(commandId) ?? -1;
+						if (index > -1) {
+							instance.recentCommands.splice(index, 1);
+						}
+					} catch {
+						// Ignore errors if command palette is not available
+					}
+				} else if (plugin.settings.includeShortcuts) {
 					try {
 						const { instance } = getModalCmdVars(plugin);
 						// Remove if already exists
@@ -71,8 +78,7 @@ export function onCommandTrigger(plugin: RepeatLastCommands): any {
 
 export function shouldExcludeCommand(settings: RLCSettings, commandId: string): boolean {
 	return (
-		commandId === 'repeat-last-commands:repeat-last-command' ||
-		commandId === 'repeat-last-commands:repeat-commands' ||
+		commandId.startsWith('repeat-last-commands:') ||
 		commandId === 'command-palette:open' ||
 		settings.excludeCommands.includes(commandId) ||
 		settings.userExcludedIDs.some(
