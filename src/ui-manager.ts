@@ -23,7 +23,11 @@ export class UIManager {
 	private addInstructions(
 		modalEl: HTMLElement,
 		markerClass: string,
-		shortcuts: { mod: string; key: string; label: string; keyColor?: string }[]
+		shortcuts: {
+			mod: string;
+			keys: { text: string; color?: string }[];
+			label: string;
+		}[]
 	): void {
 		let instructionsEl = modalEl.querySelector(
 			'.prompt-instructions'
@@ -35,7 +39,7 @@ export class UIManager {
 		}
 		const instructions = instructionsEl;
 		if (!instructions.querySelector(`.${markerClass}`)) {
-			shortcuts.forEach(({ mod, key, label, keyColor }) => {
+			shortcuts.forEach(({ mod, keys, label }) => {
 				const div = document.createElement('div');
 				div.className = `prompt-instruction ${markerClass}`;
 
@@ -45,14 +49,23 @@ export class UIManager {
 				cmdSpan.style.fontWeight = 'bold';
 				cmdSpan.append(`${mod} `);
 
-				const keySpan = document.createElement('span');
-				keySpan.textContent = key;
-				if (keyColor) {
-					keySpan.style.color = keyColor;
-					keySpan.style.fontWeight = '800';
-					keySpan.style.fontSize = '1.15em';
-				}
-				cmdSpan.append(keySpan);
+				keys.forEach(({ text, color }, idx) => {
+					if (idx > 0) {
+						const sep = document.createElement('span');
+						sep.textContent = '/';
+						sep.style.color = 'var(--text-muted)';
+						sep.style.fontWeight = 'normal';
+						cmdSpan.append(sep);
+					}
+					const keySpan = document.createElement('span');
+					keySpan.textContent = text;
+					if (color) {
+						keySpan.style.color = color;
+						keySpan.style.fontWeight = '800';
+						keySpan.style.fontSize = '1.15em';
+					}
+					cmdSpan.append(keySpan);
+				});
 
 				const labelSpan = document.createElement('span');
 				labelSpan.textContent = label;
@@ -72,22 +85,18 @@ export class UIManager {
 			return;
 		}
 		this.addInstructions(modal.modalEl, 'palette-info', [
-			{ mod: 'alt', key: 'h', label: 'edit hotkey' },
-			{ mod: 'alt', key: 'i', label: 'not/in last cmd(s)' },
+			{ mod: 'alt', keys: [{ text: 'h' }], label: 'edit hotkey' },
+			{ mod: 'alt', keys: [{ text: 'i' }], label: 'not/in last cmd(s)' },
 			{
 				mod: 'alt',
-				key: '+',
-				label: 'show hidden',
-				keyColor: 'var(--text-success, var(--color-green))'
+				keys: [
+					{ text: '-', color: 'var(--text-error, var(--color-red))' },
+					{ text: '+', color: 'var(--text-success, var(--color-green))' }
+				],
+				label: 'hide/show'
 			},
-			{
-				mod: 'alt',
-				key: '-',
-				label: 'hide cmd',
-				keyColor: 'var(--text-error, var(--color-red))'
-			},
-			{ mod: 'alt', key: 'p', label: 'pin' },
-			{ mod: 'alt', key: 'a', label: 'alias' }
+			{ mod: 'alt', keys: [{ text: 'p' }], label: 'pin' },
+			{ mod: 'alt', keys: [{ text: 'a' }], label: 'alias' }
 		]);
 	}
 
@@ -96,7 +105,7 @@ export class UIManager {
 	 */
 	public addInfoToLastCommands(modalEl: HTMLElement): void {
 		this.addInstructions(modalEl, 'last-commands-info', [
-			{ mod: 'alt', key: 'i', label: 'not in last cmd(s)' }
+			{ mod: 'alt', keys: [{ text: 'i' }], label: 'not in last cmd(s)' }
 		]);
 	}
 
@@ -105,7 +114,7 @@ export class UIManager {
 	 */
 	public addInfoToSwitcher(modalEl: HTMLElement, switcherModal?: any): void {
 		this.addInstructions(modalEl, 'switcher-info', [
-			{ mod: 'alt', key: 's', label: 'preview' }
+			{ mod: 'alt', keys: [{ text: 's' }], label: 'preview' }
 		]);
 		markExternalFiles(modalEl);
 
