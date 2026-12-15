@@ -5,8 +5,8 @@ Quickly repeat recent Obsidian commands and manage your Command Palette (aliases
 ## Contents
 
 - [Commands](#commands)
-- [Command Palette Shortcuts](#command-palette-shortcuts)
-- [Quick Switcher Preview](#quick-switcher-preview)
+- [Command Palette](#command-palette)
+- [Quick Switcher](#quick-switcher)
 - [Settings & Bulk Management](#settings--bulk-management)
 - [Installation](#installation)
 - [Development](#development)
@@ -15,78 +15,53 @@ Quickly repeat recent Obsidian commands and manage your Command Palette (aliases
 
 ## Commands
 
-- **`Repeat last commands: Last command`** — immediately re-runs your most recent command (optional notice shows the command name).
-- **`Repeat last commands: Last commands`** — opens a list of your recent commands to pick from. Press **`Alt+I`** on any entry to exclude it from recent history.
+- **`Repeat last commands: Last command`** — re-runs your most recent command immediately.
+- **`Repeat last commands: Last commands`** — opens your recent commands list (`Alt+I` excludes the selected entry from future history).
 
 ---
 
-## Command Palette Shortcuts
+## Command Palette
 
-All shortcuts are shown directly in the Command Palette footer bar:
+![Command Palette shortcuts bar and excluded-from-history icon](img/command_palette.png)
 
 | Shortcut | Action |
 | --- | --- |
 | `Alt+A` | Create, edit, or delete an alias for the selected command |
 | `Alt+P` | Pin or unpin the selected command |
 | `Alt+-` / `Alt++` | Hide the selected command / open the hidden commands list |
-| `Alt+I` | Toggle whether the selected command is tracked in `Last command(s)` (marked with a slashed history icon) |
+| `Alt+I` | Toggle whether the command is tracked in `Last command(s)` |
 | `Alt+H` | Open Obsidian Hotkeys filtered to the selected command |
-
-Items marked with `*` in the footer bar have additional management tools in **Settings**.
 
 ---
 
-## Quick Switcher Preview
+## Quick Switcher
 
-- Press **`Alt+S`** to preview the selected vault file.
-- Press **`Escape`** once to close the preview, and a second time to close the Quick Switcher.
-- Files opened from outside the vault (`file:...`) are highlighted in warning color; pressing `Alt+S` on them shows a notice since Obsidian previews only work for vault files.
+![Quick Switcher external files highlight and Alt+S preview shortcut](img/quick_switcher.png)
 
 ---
 
 ## Settings & Bulk Management
 
-Open **Settings → Repeat last commands** for options organized into:
+The palette shortcuts act on one command at a time. Open **Settings → Repeat last commands** for bulk operations and advanced management through the three highlighted modals:
 
-- **Repeat last command(s)** — open palette when history is empty, track shortcut-triggered commands, keep history across restarts, and manage tracking exclusions.
-- **Last command** — toggle execution notice.
-- **Last commands (modal)** — maximum number of recent commands to display.
-- **Command palette management** — bulk management modals for aliases and hidden commands.
+![Settings page highlighting the three bulk management modal buttons](img/settings_modals.png)
 
-### Why use the Settings modals?
-
-The palette shortcuts handle one command at a time; the three Settings modals (**Manage excluded**, **Manage aliases**, **Manage hidden**) add:
-
-- **Search** across all your excluded commands, aliases, or hidden commands.
-- **Inline alias editing** without reopening the Command Palette.
-- **Command picker** to exclude any command from tracking by name (no command IDs needed).
-- **Bulk actions** (`Delete all` / `Restore all` / `Remove all`, with confirmation) to clean up multiple items at once.
+- **Manage excluded** — add commands by name via a searchable picker, remove individually, or `Remove all`.
+- **Manage aliases** — search, edit aliases inline (`Enter` to save, `Esc` to cancel), or `Delete all`.
+- **Manage hidden** — search and restore hidden commands individually or `Restore all`.
 
 ---
 
 ## Installation
 
-### Community Plugins
-
-1. Open **Settings → Community plugins** and turn off Restricted Mode.
-2. Click **Browse**, search for **Repeat last commands**, install, and enable.
-
-### Manual
-
-1. Download the latest release from [GitHub Releases](https://github.com/3C0D/obsidian-repeat-last-commands/releases).
-2. Extract `main.js`, `manifest.json`, and `styles.css` into `<vault>/.obsidian/plugins/repeat-last-commands/`.
-3. Enable the plugin in Obsidian Settings.
-
----
+1. **Community Plugins**: **Settings → Community plugins → Browse**, search **Repeat last commands**, install, and enable.
+2. **Manual**: download `main.js`, `manifest.json`, and `styles.css` from [Releases](https://github.com/3C0D/obsidian-repeat-last-commands/releases) into `<vault>/.obsidian/plugins/repeat-last-commands/`.
 
 ## Development
 
-- **`yarn install`** — install dependencies.
-- **`yarn dev`** — watch and rebuild into the `TestVault` configured in `.env`.
-- **`yarn build`** — type-check (`tsc`) and build for production.
-- **`yarn real`** — build and copy into the `RealVault` configured in `.env`.
-- **`yarn lint`** / **`yarn lint:fix`** — run ESLint.
+- `yarn dev` — watch & build into `TestVault` (`.env`)
+- `yarn build` — type-check (`tsc`) & production build
+- `yarn real` — build & copy into `RealVault` (`.env`)
+- `yarn lint` — run ESLint
 
-## License
-
-MIT — issues and suggestions welcome on [GitHub Issues](https://github.com/3C0D/obsidian-repeat-last-commands/issues).
+MIT License · [Issues](https://github.com/3C0D/obsidian-repeat-last-commands/issues)
