@@ -1,7 +1,7 @@
 {
 	"id": "repeat-last-commands",
 	"name": "Repeat last commands",
-	"version": "2.1.1",
+	"version": "3.0.0",
 	"minAppVersion": "1.8.9",
 	"description": "Repeat last command(s), manage command aliases and hidden commands, and preview files in the quick switcher.",
 	"author": "3C0D",
