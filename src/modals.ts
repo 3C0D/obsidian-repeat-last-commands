@@ -236,7 +236,7 @@ export class AliasManagementModal extends Modal {
 					await this.plugin.saveSettings();
 					this.hasChanges = true;
 					this.editingCommandId = null;
-					this.render();
+					this.close();
 				});
 		});
 	}
