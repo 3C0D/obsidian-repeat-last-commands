@@ -35,21 +35,6 @@ export class CommandManager {
 		}
 	}
 
-	public async copyLastCommandId(): Promise<void> {
-		const lastCommand = this.instance.recentCommands[0];
-
-		if (lastCommand) {
-			try {
-				await navigator.clipboard.writeText(lastCommand);
-				new Notice('Command id copied in clipboard');
-			} catch (err) {
-				console.error(err);
-			}
-		} else {
-			new Notice('No last command');
-		}
-	}
-
 	// Opens command palette by default when no command is found
 	private handleNoCommand(): void {
 		if (this.plugin.settings.ifNoCmdOpenPalette) {

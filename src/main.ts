@@ -62,15 +62,6 @@ export default class RepeatLastCommands extends Plugin {
 				await this.commandManager.showCommandsList();
 			}
 		});
-
-		// Define command to copy the last command ID to clipboard
-		this.addCommand({
-			id: 'get-last-command',
-			name: 'Copy last command ID',
-			callback: async () => {
-				await this.commandManager.copyLastCommandId();
-			}
-		});
 	}
 
 	async loadSettings(): Promise<void> {

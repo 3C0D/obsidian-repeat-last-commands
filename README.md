@@ -17,7 +17,6 @@ An Obsidian plugin that enhances your workflow by allowing you to quickly repeat
 
 - **Last Command**: Execute your most recently used command
 - **Last Commands modal**: Open a modal with your command history to select from
-- **Copy Command ID**: Copy the ID of the last executed command to clipboard
 
 ### Quick Switcher Enhancement
 

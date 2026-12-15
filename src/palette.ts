@@ -73,7 +73,6 @@ export function shouldExcludeCommand(settings: RLCSettings, commandId: string): 
 	return (
 		commandId === 'repeat-last-commands:repeat-last-command' ||
 		commandId === 'repeat-last-commands:repeat-commands' ||
-		commandId === 'repeat-last-commands:get-last-command' ||
 		commandId === 'command-palette:open' ||
 		settings.excludeCommands.includes(commandId) ||
 		settings.userExcludedIDs.some(

@@ -1,5 +1,7 @@
 import {
 	App,
+	Command,
+	FuzzySuggestModal,
 	Modal,
 	Scope,
 	SearchComponent,
@@ -61,9 +63,6 @@ export class LastCommandsModal extends SuggestModal<LastCommand> {
 		} else {
 			el.createEl('div', { text: `${cmd[1]}`, cls: 'cmd-alone' });
 		}
-
-		if (this.plugin.settings.showCmdId)
-			el.createEl('div', { text: `${cmd[0]}`, cls: 'id-suggest' });
 	}
 
 	onChooseSuggestion(cmd: LastCommand): void {
@@ -96,6 +95,7 @@ function buildManageModalLayout(
 		searchPlaceholder: string;
 		onSearch: (value: string, listEl: HTMLElement) => void;
 		listCls?: string;
+		primaryAction?: { label: string; onClick: () => void };
 		bulkLabel: string;
 		bulkWarning?: boolean;
 		onBulkClick: () => Promise<void>;
@@ -117,7 +117,14 @@ function buildManageModalLayout(
 
 	const footerEl = contentEl.createEl('div', { cls: 'rlc-manage-modal-footer' });
 	let bulkBtn!: HTMLButtonElement;
-	new Setting(footerEl).addButton((btn) => {
+	const footerSetting = new Setting(footerEl);
+	if (options.primaryAction) {
+		const action = options.primaryAction;
+		footerSetting.addButton((btn) => {
+			btn.setButtonText(action.label).setCta().onClick(action.onClick);
+		});
+	}
+	footerSetting.addButton((btn) => {
 		bulkBtn = btn.buttonEl;
 		btn.setButtonText(options.bulkLabel);
 		if (options.bulkWarning) {
@@ -593,6 +600,169 @@ export class ExcludedCommandsModal extends Modal {
 				this.paletteModal.close();
 				this.plugin.app.commands.executeCommandById('command-palette:open');
 			}
+		}
+	}
+}
+
+class CommandPickerModal extends FuzzySuggestModal<Command> {
+	constructor(
+		app: App,
+		private excludedIds: Set<string>,
+		private onChoose: (command: Command) => void | Promise<void>
+	) {
+		super(app);
+		this.setPlaceholder('Select a command to exclude from tracking...');
+	}
+
+	getItems(): Command[] {
+		return Object.values(this.app.commands.commands)
+			.filter(
+				(cmd) =>
+					!this.excludedIds.has(cmd.id) &&
+					cmd.id !== 'command-palette:open' &&
+					!cmd.id.startsWith('repeat-last-commands:')
+			)
+			.sort((a, b) => a.name.localeCompare(b.name));
+	}
+
+	getItemText(item: Command): string {
+		return item.name;
+	}
+
+	onChooseItem(item: Command): void {
+		void this.onChoose(item);
+	}
+}
+
+export class ExcludedTrackingModal extends Modal {
+	private searchQuery = '';
+	private hasChanges = false;
+	private removeAllBtn: HTMLButtonElement | null = null;
+
+	constructor(
+		app: App,
+		public plugin: RepeatLastCommands,
+		public onChangesSaved?: () => void
+	) {
+		super(app);
+	}
+
+	onOpen(): void {
+		this.render();
+	}
+
+	private openPicker(): void {
+		new CommandPickerModal(
+			this.app,
+			new Set(this.plugin.settings.userExcludedIDs),
+			async (cmd) => {
+				if (!this.plugin.settings.userExcludedIDs.includes(cmd.id)) {
+					this.plugin.settings.userExcludedIDs.push(cmd.id);
+					await this.plugin.saveSettings();
+					this.hasChanges = true;
+					this.render();
+				}
+			}
+		).open();
+	}
+
+	private render(): void {
+		const { contentEl } = this;
+		contentEl.empty();
+		contentEl.addClass('rlc-manage-modal-content');
+		this.titleEl.setText('Excluded from Last Commands Tracking');
+
+		const excluded = this.plugin.settings.userExcludedIDs;
+
+		if (excluded.length === 0) {
+			contentEl.createEl('p', {
+				text: 'No commands are excluded from last commands tracking yet.'
+			});
+			new Setting(contentEl).addButton((btn) => {
+				btn.setButtonText('Add command')
+					.setCta()
+					.onClick(() => this.openPicker());
+			});
+			return;
+		}
+
+		const { listEl, bulkBtn } = buildManageModalLayout(contentEl, {
+			searchValue: this.searchQuery,
+			searchPlaceholder: 'Search excluded commands...',
+			onSearch: (value, list) => {
+				this.searchQuery = value;
+				this.renderList(list);
+			},
+			primaryAction: {
+				label: 'Add command',
+				onClick: () => this.openPicker()
+			},
+			bulkLabel: `Remove all (${excluded.length})`,
+			bulkWarning: true,
+			onBulkClick: async () => {
+				const count = this.plugin.settings.userExcludedIDs.length;
+				const confirmed = await openConfirmModal(
+					this.app,
+					`Remove all ${count} excluded commands from tracking exclusions?`
+				);
+				if (!confirmed) return;
+				this.plugin.settings.userExcludedIDs = [];
+				await this.plugin.saveSettings();
+				this.hasChanges = true;
+				this.close();
+			}
+		});
+		this.removeAllBtn = bulkBtn;
+		this.renderList(listEl);
+	}
+
+	private renderList(listEl: HTMLElement): void {
+		listEl.empty();
+		const excluded = this.plugin.settings.userExcludedIDs;
+		const filtered = excluded.filter((id) =>
+			fuzzyMatch(this.searchQuery, getCommandName(this.plugin.app, id))
+		);
+
+		if (filtered.length === 0) {
+			listEl.createEl('p', { text: 'No matching commands.' });
+			return;
+		}
+
+		for (const commandId of filtered) {
+			new Setting(listEl)
+				.setName(getCommandName(this.plugin.app, commandId))
+				.addExtraButton((btn) =>
+					btn
+						.setIcon('trash')
+						.setTooltip('Remove from exclusions')
+						.onClick(async () => {
+							this.plugin.settings.userExcludedIDs =
+								this.plugin.settings.userExcludedIDs.filter(
+									(id) => id !== commandId
+								);
+							await this.plugin.saveSettings();
+							this.hasChanges = true;
+							const remaining =
+								this.plugin.settings.userExcludedIDs.length;
+							if (remaining === 0) {
+								this.close();
+							} else {
+								if (this.removeAllBtn) {
+									this.removeAllBtn.setText(
+										`Remove all (${remaining})`
+									);
+								}
+								this.renderList(listEl);
+							}
+						})
+				);
+		}
+	}
+
+	onClose(): void {
+		this.contentEl.empty();
+		if (this.hasChanges) {
+			this.onChangesSaved?.();
 		}
 	}
 }
