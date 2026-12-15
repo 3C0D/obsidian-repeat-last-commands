@@ -87,6 +87,20 @@ export class UIManager {
 	}
 
 	/**
+	 * Removes injected palette instruction elements when the plugin unloads
+	 */
+	public cleanup(): void {
+		try {
+			const { modal } = getModalCmdVars(this.plugin);
+			modal?.modalEl
+				?.querySelectorAll('.palette-info')
+				.forEach((el) => el.remove());
+		} catch {
+			// Ignore if command palette is not available
+		}
+	}
+
+	/**
 	 * Adds information text below the command palette
 	 */
 	public addInfoToPalette(): void {

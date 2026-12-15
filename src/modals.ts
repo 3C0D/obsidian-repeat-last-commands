@@ -1,6 +1,5 @@
 import {
 	App,
-	Command,
 	FuzzySuggestModal,
 	Modal,
 	Notice,
@@ -8,9 +7,10 @@ import {
 	SearchComponent,
 	Setting,
 	SuggestModal,
-	TextComponent
+	TextComponent,
+	type Command
 } from 'obsidian';
-import RepeatLastCommands from './main.ts';
+import type RepeatLastCommands from './main.ts';
 import { getConditions, getModalCmdVars, getCommandName } from './cmd-utils.ts';
 import type { LastCommand } from './global.d.ts';
 

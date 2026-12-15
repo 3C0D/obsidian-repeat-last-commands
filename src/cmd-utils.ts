@@ -1,4 +1,4 @@
-import RepeatLastCommands from './main.ts';
+import type RepeatLastCommands from './main.ts';
 import { App, Notice, type Command, type FuzzyMatch } from 'obsidian';
 import type {
 	CommandPaletteModal,

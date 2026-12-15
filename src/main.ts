@@ -86,8 +86,9 @@ export default class RepeatLastCommands extends Plugin {
 	}
 
 	onunload(): void {
-		// Clean up any active quick switcher preview scope
+		// Clean up any active quick switcher preview scope and injected UI elements
 		cleanupHoverPreview();
+		this.uiManager?.cleanup();
 		// Remove all aliases when plugin is disabled
 		this.removeAllAliases();
 	}
